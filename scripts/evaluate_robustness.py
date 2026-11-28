@@ -45,14 +45,19 @@ def main():
     records={name:[] for name in methods}
 
     def evaluate(name, image, expected, source, kind, transform):
+        outputs={}
         for method,fn in methods.items():
             result=fn(image)
+            outputs[method]=result.to_dict()
+            outputs[method].pop('elapsed_ms',None)
             row=dict(name=name,source=source,kind=kind,transform=transform,expected=expected,
                      status=result.status,passed=result.status in expected,
                      regions=len(result.regions),elapsed_ms=result.elapsed_ms)
             records[method].append(row)
             if method=='current' and not row['passed']:
                 index=len(records[method]);target=args.out/f'failed-{index:04}.png';image.save(target)
+        if 'baseline' in outputs:
+            records['current'][-1]['semantic_output_equals_baseline']=outputs['current']==outputs['baseline']
         print(json.dumps(dict(name=name,**{method:rows[-1]['status'] for method,rows in records.items()}),ensure_ascii=False),flush=True)
 
     for case in positive_cases:
@@ -78,6 +83,8 @@ def main():
             'current_detector_unchanged_during_run':hashlib.sha256(current_module.read_bytes()).hexdigest()==current_sha,
             'baseline_sha256':hashlib.sha256(args.baseline_module.read_bytes()).hexdigest() if args.baseline_module else None,
             'summaries':{name:summary(rows) for name,rows in records.items()},'rows':records,
+            'semantic_output_comparison':{'equal':sum(r.get('semantic_output_equals_baseline',False) for r in records['current']),
+                'different':[r['name'] for r in records['current'] if r.get('semantic_output_equals_baseline') is False]} if baseline else None,
             'by_kind_and_transform':{method:{f'{kind}:{transform}':summary([r for r in rows if r['kind']==kind and r['transform']==transform])
                 for kind,transform in sorted({(r['kind'],r['transform']) for r in rows})} for method,rows in records.items()}}
     (args.out/'results.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')

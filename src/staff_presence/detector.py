@@ -157,6 +157,30 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
                for i,(_,_,w,h,area) in enumerate(stats[1:count],1))
 
 
+def _staff_hypotheses(ys: np.ndarray, width: int):
+    """Yield the original ordered proposals, with nearest lines found in a batch."""
+    count=len(ys)
+    if count<5:
+        return
+    first=np.repeat(np.arange(count),24)
+    second=first+np.tile(np.repeat(np.arange(1,7),4),count)
+    steps=np.tile(np.arange(1,5),count*6)
+    valid=second<count
+    first,second,steps=first[valid],second[valid],steps[valid]
+    spacing=(ys[second]-ys[first])/steps
+    valid=(spacing>=2)&(spacing<=width/14)
+    first,spacing=first[valid],spacing[valid]
+    targets=ys[first,None]+spacing[:,None]*np.arange(5)
+    upper=np.minimum(np.searchsorted(ys,targets),count-1)
+    lower=np.maximum(upper-1,0)
+    # np.argmin chooses the earlier line on equal distance.
+    selected=np.where(abs(ys[lower]-targets)<=abs(ys[upper]-targets),lower,upper)
+    unique=np.all(np.diff(selected,axis=1)>0,axis=1)
+    aligned=np.max(abs(ys[selected]-targets),axis=1)<=np.maximum(.9,spacing*.12)
+    for indices,target,sp in zip(selected[unique&aligned],targets[unique&aligned],spacing[unique&aligned]):
+        yield tuple(indices.tolist()),target,float(sp)
+
+
 def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]:
     mask = _line_mask(binary)
     lines = _lines(mask)
@@ -165,52 +189,44 @@ def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]
     ys = np.array([line.y for line in lines])
     seen = set()
     result = []
-    for i, top_line in enumerate(lines):
-        for j in range(i+1, min(len(lines), i+7)):
-            for steps in range(1, 5):
-                spacing = (lines[j].y-top_line.y)/steps
-                if not 2 <= spacing <= binary.shape[1]/14:
-                    continue
-                target = top_line.y + np.arange(5)*spacing
-                selected = tuple(np.argmin(abs(ys[None,:]-target[:,None]),axis=1).tolist())
-                if len(set(selected)) != 5 or selected in seen:
-                    continue
-                if np.max(abs(ys[list(selected)]-target)) > max(0.9, spacing*0.12):
-                    continue
-                seen.add(selected)
-                group = [lines[k] for k in selected]
-                gaps=np.diff([line.y for line in group])
-                if np.max(abs(gaps-np.median(gaps)))>max(1.0,float(np.median(gaps))*0.18):
-                    continue
-                left, right = max(l.left for l in group), min(l.right for l in group)
-                if right-left < max(65, 12*spacing):
-                    continue
-                # Do not select every second/third row from dense ruled paper.
-                extra_internal = any(k not in selected and target[0]<line.y<target[-1]
-                    and min(right,line.right)-max(left,line.left)>(right-left)*0.85
-                    for k,line in enumerate(lines))
-                if extra_internal:
-                    continue
-                # A sixth adjacent line makes this a ruling or tablature candidate.
-                extended = False
-                for y in [target[0]-spacing, target[-1]+spacing]:
-                    for line in lines:
-                        if abs(line.y-y) < max(1.2, spacing*0.17):
-                            overlap = min(right,line.right)-max(left,line.left)
-                            if overlap > (right-left)*0.7:
-                                extended = True
-                if extended:
-                    continue
-                support = []
-                for line in group:
-                    at = int(round(line.y))
-                    strip = mask[max(0,at-2):at+3,left:right]
-                    support.append(float(np.any(strip>0,axis=0).mean()))
-                if min(support) < config.min_line_support:
-                    continue
-                crossings = _grid_columns(binary,left,right,group[0].y,group[-1].y,spacing)
-                result.append(dict(left=left+offset,right=right+offset,ys=[l.y for l in group],
-                    spacing=spacing,support=support,grid_columns=crossings))
+    for selected,target,spacing in _staff_hypotheses(ys,binary.shape[1]):
+        if selected in seen:
+            continue
+        seen.add(selected)
+        group = [lines[k] for k in selected]
+        gaps=np.diff([line.y for line in group])
+        median_gap=float(np.median(gaps))
+        if np.max(abs(gaps-median_gap))>max(1.0,median_gap*0.18):
+            continue
+        left, right = max(l.left for l in group), min(l.right for l in group)
+        if right-left < max(65, 12*spacing):
+            continue
+        # Do not select every second/third row from dense ruled paper.
+        extra_internal = any(k not in selected and target[0]<line.y<target[-1]
+            and min(right,line.right)-max(left,line.left)>(right-left)*0.85
+            for k,line in enumerate(lines))
+        if extra_internal:
+            continue
+        # A sixth adjacent line makes this a ruling or tablature candidate.
+        extended = False
+        for y in [target[0]-spacing, target[-1]+spacing]:
+            for line in lines:
+                if abs(line.y-y) < max(1.2, spacing*0.17):
+                    overlap = min(right,line.right)-max(left,line.left)
+                    if overlap > (right-left)*0.7:
+                        extended = True
+        if extended:
+            continue
+        support = []
+        for line in group:
+            at = int(round(line.y))
+            strip = mask[max(0,at-2):at+3,left:right]
+            support.append(float(np.any(strip>0,axis=0).mean()))
+        if min(support) < config.min_line_support:
+            continue
+        crossings = _grid_columns(binary,left,right,group[0].y,group[-1].y,spacing)
+        result.append(dict(left=left+offset,right=right+offset,ys=[l.y for l in group],
+            spacing=spacing,support=support,grid_columns=crossings))
     return result
 
 
@@ -283,8 +299,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
         raise ValueError("Invalid detector configuration")
     image = _rgb(ImageOps.exif_transpose(image))
     width,height = image.size
-    if min(width,height) < 48:
-        return DetectionResult('error',None,[width,height],error='Image must be at least 48 pixels per side')
+    if max(width,height)<48 or min(width,height)<12:
+        return DetectionResult('error',None,[width,height],error='Image must be at least 48 pixels on the long side and 12 on the short side')
     scale = min(1.0,config.max_side/max(width,height))
     gray = np.asarray(image.convert('L'))
     if scale < 1:

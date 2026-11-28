@@ -20,6 +20,9 @@ def main():
     specification=json.loads(args.sources.read_text(encoding='utf8'))
     manifest=[]
     for source in specification['sources']:
+        label=source.get('label','absent')
+        if label not in ['absent','present','uncertain']:
+            raise ValueError(f'Unsupported source label: {label}')
         request=urllib.request.Request(source['url'],headers={'User-Agent':'staff-presence-benchmark/0.2'})
         with urllib.request.urlopen(request,timeout=30) as response:
             data=response.read(3_000_001)
@@ -35,8 +38,8 @@ def main():
         else:
             images=[target]
         for image in images:
-            manifest.append(dict(name=image.name,image=str(image.resolve()),kind='negative',
-                acceptable_statuses=['absent'],source_url=source['url'],source_sha256=digest,
+            manifest.append(dict(name=image.name,image=str(image.resolve()),kind='user_score_public' if label=='present' else 'negative',
+                acceptable_statuses=[label],source_url=source['url'],source_sha256=digest,
                 image_sha256=hashlib.sha256(image.read_bytes()).hexdigest()))
     (args.out/'manifest.json').write_text(json.dumps(dict(cases=manifest),ensure_ascii=False,indent=2),encoding='utf8')
     print(json.dumps(dict(images=len(manifest),directory=str(args.out.resolve()))))
