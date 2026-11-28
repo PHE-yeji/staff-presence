@@ -1,0 +1,371 @@
+{
+  "date": "2026-11-29",
+  "experiment": true,
+  "promoted": false,
+  "baseline_commit": "2a53db6ae676a098f10107a9fd3c76053212992a",
+  "detector_sha256": "997b98d7de06c5bbe66638e6a6b3933c14c3622318512344b35dc6b6f9385b25",
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "opencv_threads_per_process": 1,
+  "unit_tests": 90,
+  "reports": {
+    "original298": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 271,
+          "false_positives": 0,
+          "uncertain": 1,
+          "median_elapsed_ms": 497.15
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 271,
+          "false_positives": 0,
+          "uncertain": 2,
+          "median_elapsed_ms": 484.17
+        }
+      },
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 262,
+        "different": [
+          "chishui-page-02-longside640",
+          "chishui-page-03-longside640",
+          "chishui-page-04-longside640",
+          "chishui-page-05-longside640",
+          "jiewo-page-07-original",
+          "jiewo-page-07-clockwise90",
+          "jiewo-page-07-skew15",
+          "jiewo-page-07-inverted",
+          "jiewo-page-07-blur1",
+          "jiewo-page-07-longside640",
+          "jiewo-page-08-longside640",
+          "jiewo-page-09-longside640",
+          "jiewo-page-10-longside640",
+          "taohua-page-01-longside640",
+          "taohua-page-01-longside320",
+          "yingshanhong-page-02-skew15",
+          "yingshanhong-page-02-longside640",
+          "yingshanhong-page-03-longside640",
+          "yingshanhong-page-04-longside640",
+          "yingshanhong-page-05-longside640",
+          "yingshanhong-page-06-longside320",
+          "manjianghong-page-01-clockwise90",
+          "manjianghong-page-02-original",
+          "manjianghong-page-02-clockwise90",
+          "manjianghong-page-02-inverted",
+          "manjianghong-page-02-blur1",
+          "manjianghong-page-03-original",
+          "manjianghong-page-03-inverted",
+          "manjianghong-page-04-blur1",
+          "user-image-a7b97e9a-longside640",
+          "user-image-9ef57c7b-original",
+          "user-image-9ef57c7b-clockwise90",
+          "user-image-9ef57c7b-skew15",
+          "user-image-9ef57c7b-inverted",
+          "user-image-9ef57c7b-blur1",
+          "user-image-9ef57c7b-longside640"
+        ]
+      },
+      "status_changes": [
+        {
+          "name": "yingshanhong-page-06-longside320",
+          "old_status": "uncertain",
+          "new_status": "absent",
+          "expected": [
+            "present"
+          ]
+        }
+      ],
+      "by_kind_and_transform": {
+        "current": {
+          "negative:clockwise90": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 538.49
+          },
+          "negative:inverted": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 587.77
+          },
+          "negative:original": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 595.69
+          },
+          "positive:blur1": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 508.61
+          },
+          "positive:clockwise90": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 1167.01
+          },
+          "positive:inverted": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 514.04
+          },
+          "positive:longside320": {
+            "cases": 37,
+            "passed": 10,
+            "false_positives": 0,
+            "uncertain": 1,
+            "median_elapsed_ms": 411.49
+          },
+          "positive:longside640": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 86.78
+          },
+          "positive:original": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 509.29
+          },
+          "positive:skew15": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 529.2
+          }
+        },
+        "baseline": {
+          "negative:clockwise90": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 536.69
+          },
+          "negative:inverted": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 527.46
+          },
+          "negative:original": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 597.45
+          },
+          "positive:blur1": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 501.95
+          },
+          "positive:clockwise90": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 1137.25
+          },
+          "positive:inverted": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 492.87
+          },
+          "positive:longside320": {
+            "cases": 37,
+            "passed": 10,
+            "false_positives": 0,
+            "uncertain": 2,
+            "median_elapsed_ms": 403.16
+          },
+          "positive:longside640": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 83.45
+          },
+          "positive:original": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 494.24
+          },
+          "positive:skew15": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 525.69
+          }
+        }
+      }
+    },
+    "rerendered_public65": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 59,
+          "false_positives": 3,
+          "median_elapsed_ms": 758.91
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 59,
+          "false_positives": 3,
+          "median_elapsed_ms": 755.57
+        }
+      },
+      "baseline_pass_regressions": [],
+      "current_failures": [
+        {
+          "name": "fw4-3.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 99.94,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-4.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 29.38,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "rotate90",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 497.43,
+          "image_size": [
+            1188,
+            918
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 807.25,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "longside640",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 1951.69,
+          "image_size": [
+            495,
+            640
+          ]
+        },
+        {
+          "name": "f1040-1.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 174.98,
+          "image_size": [
+            247,
+            320
+          ]
+        }
+      ]
+    },
+    "additional_public70": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 706.82
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 67,
+          "false_positives": 3,
+          "median_elapsed_ms": 582.82
+        }
+      },
+      "baseline_pass_regressions": [],
+      "current_failures": []
+    },
+    "external_jianpu80": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 80.47
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 78.34
+        }
+      },
+      "baseline_pass_regressions": [],
+      "current_failures": []
+    }
+  },
+  "synthetic120": {
+    "cases": 120,
+    "passed": 120,
+    "seed": 73191,
+    "synthetic_only": true
+  },
+  "independent_wheel_smoke": [
+    "noise:absent",
+    "short_staff:present",
+    "page640_staff:present"
+  ]
+}

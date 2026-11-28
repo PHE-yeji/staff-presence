@@ -243,13 +243,35 @@ def _merge(candidates: list[dict]) -> list[dict]:
     return sorted(result,key=lambda r:(r['ys'][0],r['left']))
 
 
+def _gray_line_support(gray, left, right, ys, spacing, pixel_scale=1):
+    # Confirm each proposed line against the grayscale gaps on both sides.
+    # A closed binary mask can otherwise hide weak or missing ridges in texture.
+    length = max(20, int(spacing*6)) | 1
+    x0,x1 = max(0,left-length),min(gray.shape[1],right+length)
+    y0,y1 = max(0,int(ys[0]-spacing)),min(gray.shape[0],int(ys[-1]+spacing)+2)
+    ink = 255-gray[y0:y1,x0:x1]
+    ink = cv2.morphologyEx(ink,cv2.MORPH_CLOSE,np.ones((1,2*int(pixel_scale)+1),np.uint8))
+    runs = cv2.morphologyEx(ink,cv2.MORPH_OPEN,np.ones((1,length),np.uint8)).astype(float)
+    radius = max(0,int(spacing*.15))
+    support = []
+    for y in ys:
+        at = round(y)-y0
+        line = runs[max(0,at-radius):min(runs.shape[0],at+radius+1),left-x0:right-x0].max(axis=0)
+        above = runs[max(0,round(y-spacing/2)-y0),left-x0:right-x0]
+        below = runs[min(runs.shape[0]-1,round(y+spacing/2)-y0),left-x0:right-x0]
+        support.append(float(np.mean(line-(above+below)/2>8)))
+    return support
+
+
 def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scale: float) -> list[dict]:
     # Remove short dark symbols before computing the adaptive line threshold.
     # Thresholding first can both erase faint lines near notes and join letters.
     # An odd kernel has a centered anchor and does not shift grid boundaries.
     length = max(20, gray.shape[1]//22) | 1
     runs = cv2.morphologyEx(255-gray, cv2.MORPH_OPEN, np.ones((1, length), np.uint8))
-    return _scan(_binary(255-runs), offset, config, pixel_scale)
+    candidates = _scan(_binary(255-runs), offset, config, pixel_scale)
+    return [c for c in candidates if min(_gray_line_support(
+        gray,c['left']-offset,c['right']-offset,c['ys'],c['spacing'],pixel_scale))>=config.min_line_support]
 
 
 def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1) -> tuple:
