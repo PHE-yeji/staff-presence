@@ -3,4 +3,3 @@ from .detector import DetectionResult, DetectorConfig, StaffRegion, detect, dete
 
 __all__ = ["DetectionResult", "DetectorConfig", "StaffRegion", "detect", "detect_image"]
 __version__ = "0.1.0"
-

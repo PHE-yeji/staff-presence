@@ -20,4 +20,3 @@ def ruled(count=5, *, spacing=18, notes=False, grid=False, box=(70, 200, 930), s
             draw.ellipse((x-10, y-6, x+10, y+6), fill="black")
             draw.line((x+9,y,x+9,y-45), fill="black", width=2)
     return image
-

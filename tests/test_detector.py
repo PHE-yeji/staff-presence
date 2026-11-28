@@ -141,4 +141,3 @@ def test_table_with_cell_text_remains_uncertain():
 
 def test_skewed_blank_paper_is_present():
     assert detect_image(ruled().rotate(5,expand=True,fillcolor='white')).status=='present'
-
