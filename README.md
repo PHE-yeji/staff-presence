@@ -1,6 +1,6 @@
 # staff-presence
 
-本分支为灰度谱线提取实验，尚未合并。低对比度重试使固定原有用例从 271/298 提升到 277/298，其他公开控制组无退步；仍有 21 个低分辨率漏检和部分网格歧义。当前对照见 [低对比度重试报告](docs/evaluation-low-contrast-fallback.md)，此前结果见 [灰度第六线报告](docs/evaluation-sixth-line.md)、[灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
+本分支为灰度谱线提取实验，尚未合并。低对比度重试使固定原有用例从 271/298 提升到 277/298；最新修正了横线开运算偏移导致的细边框网格误判，保留现有分类通过项。仍有 21 个低分辨率漏检和部分网格歧义。当前对照见 [横线中心修正报告](docs/evaluation-grid-anchor.md) 和 [低对比度重试报告](docs/evaluation-low-contrast-fallback.md)，此前结果见 [灰度第六线报告](docs/evaluation-sixth-line.md)、[灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
 
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 

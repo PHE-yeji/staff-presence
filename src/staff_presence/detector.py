@@ -111,8 +111,9 @@ def _skew(binary: np.ndarray, max_angle: float) -> float:
 def _line_mask(binary: np.ndarray) -> np.ndarray:
     width = binary.shape[1]
     joined = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((1, 3), np.uint8))
+    # A centered odd kernel preserves endpoints, including thin grid borders.
     return cv2.morphologyEx(joined, cv2.MORPH_OPEN,
-                            np.ones((1, max(20, width//22)), np.uint8))
+                            np.ones((1, max(20, width//22) | 1), np.uint8))
 
 
 def _lines(mask: np.ndarray) -> list[_Line]:
