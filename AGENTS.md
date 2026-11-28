@@ -14,4 +14,3 @@ tracked on GitHub: https://github.com/PHE-yeji/staff-presence.
   evaluation methods, and aggregate findings.
 - Describe actual verification and known detection limitations. Processing
   errors must not be reported as an absence of five-line staves.
-
