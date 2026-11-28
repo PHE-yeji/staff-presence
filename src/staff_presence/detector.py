@@ -16,7 +16,7 @@ Status = Literal["present", "absent", "uncertain", "error"]
 @dataclass(frozen=True)
 class DetectorConfig:
     max_side: int = 2600
-    max_skew_degrees: float = 12.0
+    max_skew_degrees: float = 25.0
     min_line_support: float = 0.65
 
 
@@ -165,10 +165,10 @@ def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]
         for j in range(i+1, min(len(lines), i+7)):
             for steps in range(1, 5):
                 spacing = (lines[j].y-top_line.y)/steps
-                if not 3 <= spacing <= binary.shape[1]/14:
+                if not 2 <= spacing <= binary.shape[1]/14:
                     continue
                 target = top_line.y + np.arange(5)*spacing
-                selected = tuple(int(np.argmin(abs(ys-y))) for y in target)
+                selected = tuple(np.argmin(abs(ys[None,:]-target[:,None]),axis=1).tolist())
                 if len(set(selected)) != 5 or selected in seen:
                     continue
                 if np.max(abs(ys[list(selected)]-target)) > max(0.9, spacing*0.12):
@@ -220,6 +220,55 @@ def _merge(candidates: list[dict]) -> list[dict]:
     return sorted(result,key=lambda r:(r['ys'][0],r['left']))
 
 
+def _scan_view(gray: np.ndarray, config: DetectorConfig) -> tuple:
+    angle = _skew(_binary(gray),config.max_skew_degrees)
+    transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
+    inverse = cv2.invertAffineTransform(transform)
+    deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
+    binary = _binary(deskewed)
+    candidates = _scan(binary,0,config)
+    w = binary.shape[1]
+    for left,right in [(0,w//2),(w//4,3*w//4),(w//2,w)]:
+        candidates.extend(_scan(binary[:,left:right],left,config))
+    if not candidates:
+        # Short or curved fragments can be lost by a page-wide minimum run.
+        # Retry smaller windows only when the normal pass found no structure.
+        for divisor in [3,4]:
+            span=w//divisor
+            if span<70:
+                continue
+            for left in range(0,w-span+1,max(1,span//2)):
+                candidates.extend(_scan(binary[:,left:left+span],left,config))
+            if candidates:
+                break
+    return candidates,binary,angle,inverse
+
+
+def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale):
+    def original_point(x,y):
+        point = inverse @ np.array([x,y,1.0])
+        mapped = to_working @ np.array([point[0],point[1],1.0])
+        mapped = mapped[:2] * [xscale,yscale]
+        return [round(float(np.clip(mapped[0],0,width)),2),round(float(np.clip(mapped[1],0,height)),2)]
+
+    regions = []
+    for c in _merge(candidates):
+        left,right,ys = c['left'],c['right'],c['ys']
+        polygon = [original_point(x,y) for x,y in [(left,ys[0]),(right,ys[0]),(right,ys[-1]),(left,ys[-1])]]
+        crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
+        heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
+        status = 'uncertain' if crossings>=2 and heads<3 else 'present'
+        region = StaffRegion(
+            bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
+            polygon=polygon,lines=[[original_point(left,y),original_point(right,y)] for y in ys],
+            spacing_pixels=round(c['spacing']*(xscale+yscale)/2,2),line_support=[round(s,3) for s in c['support']],
+            status=status,reason='five_lines_with_grid_crossings' if status=='uncertain' else
+                'five_lines_with_notehead_like_components' if crossings>=2 else 'five_supported_equidistant_lines',
+            notehead_like_components=int(heads))
+        regions.append(region)
+    return regions
+
+
 def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> DetectionResult:
     start = perf_counter()
     config = config or DetectorConfig()
@@ -233,40 +282,33 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     gray = np.asarray(image.convert('L'))
     if scale < 1:
         gray = cv2.resize(gray,None,fx=scale,fy=scale,interpolation=cv2.INTER_AREA)
-    angle = _skew(_binary(gray),config.max_skew_degrees)
-    transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
-    inverse = cv2.invertAffineTransform(transform)
-    deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
-    binary = _binary(deskewed)
-    candidates = _scan(binary,0,config)
-    w = binary.shape[1]
-    for left,right in [(0,w//2),(w//4,3*w//4),(w//2,w)]:
-        candidates.extend(_scan(binary[:,left:right],left,config))
-
-    def original_point(x,y):
-        mapped = inverse @ np.array([x,y,1.0]) / scale
-        return [round(float(np.clip(mapped[0],0,width)),2),round(float(np.clip(mapped[1],0,height)),2)]
-
-    regions = []
-    for c in _merge(candidates):
-        left,right,ys = c['left'],c['right'],c['ys']
-        polygon = [original_point(x,y) for x,y in [(left,ys[0]),(right,ys[0]),(right,ys[-1]),(left,ys[-1])]]
-        crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
-        heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
-        status = 'uncertain' if crossings>=2 and heads<3 else 'present'
-        region = StaffRegion(
-            bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
-            polygon=polygon,lines=[[original_point(left,y),original_point(right,y)] for y in ys],
-            spacing_pixels=round(c['spacing']/scale,2),line_support=[round(s,3) for s in c['support']],
-            status=status,reason='five_lines_with_grid_crossings' if status=='uncertain' else
-                'five_lines_with_notehead_like_components' if crossings>=2 else 'five_supported_equidistant_lines',
-            notehead_like_components=int(heads))
-        regions.append(region)
+    sample=gray[::max(1,gray.shape[0]//128),::max(1,gray.shape[1]//128)]
+    inverted = bool(np.median(sample)<120 and np.mean(sample<128)>0.60)
+    if inverted:
+        gray=255-gray
+    xscale,yscale=width/gray.shape[1],height/gray.shape[0]
+    best=None
+    for rotation in [0,90]:
+        if rotation:
+            view=cv2.rotate(gray,cv2.ROTATE_90_CLOCKWISE)
+            to_working=np.array([[0,1,0],[-1,0,gray.shape[0]-1],[0,0,1]],dtype=float)
+        else:
+            view=gray
+            to_working=np.eye(3)
+        candidates,binary,angle,inverse=_scan_view(view,config)
+        regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale)
+        rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+        if best is None or rank>best[0]:
+            best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)))
+        if rank==2:
+            break
+    _,regions,angle,rotation,candidate_count,working_size=best
     status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
     return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
         [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),
-        diagnostics={'method':'geometry-v1','calibrated_probability':False,'working_size':[binary.shape[1],binary.shape[0]],
-                     'candidate_count':len(candidates),'scope':'five-line structure; no note transcription'})
+        diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
+                     'candidate_count':candidate_count,'polarity_inverted':inverted,
+                     'rotation_correction_degrees':rotation,'scope':'five-line structure; no note transcription'})
 
 
 def detect(path: str | Path, config: DetectorConfig | None = None) -> DetectionResult:

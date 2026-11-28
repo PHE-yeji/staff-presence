@@ -141,3 +141,17 @@ def test_table_with_cell_text_remains_uncertain():
 
 def test_skewed_blank_paper_is_present():
     assert detect_image(ruled().rotate(5,expand=True,fillcolor='white')).status=='present'
+
+
+def test_short_visible_staff_fragment_in_large_image():
+    image=ruled(size=(1200,800),box=(480,200,550),spacing=5)
+    result=detect_image(image)
+    assert result.status=='present'
+    assert any(r.bbox[0]>=470 and r.bbox[2]<=560 for r in result.regions)
+
+
+def test_resolved_low_resolution_lines_two_to_three_pixels_apart():
+    image=canvas((320,100));draw=ImageDraw.Draw(image)
+    for y in [20,22,25,27,30]:
+        draw.line((20,y,300,y),fill='black',width=1)
+    assert detect_image(image).status=='present'
