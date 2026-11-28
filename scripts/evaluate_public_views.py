@@ -56,8 +56,11 @@ def main():
         for side in [320,640]:
             resized=image.copy();resized.thumbnail((side,side));variants[f'longside{side}']=resized
         for transform,view in variants.items():
+            outputs={}
             for method,fn in methods.items():
                 result=fn(view)
+                outputs[method]=result.to_dict()
+                outputs[method].pop('elapsed_ms',None)
                 record=dict(name=source['name'],transform=transform,label=source['label'],status=result.status,
                             passed=result.status==source['label'],elapsed_ms=result.elapsed_ms,image_size=result.image_size)
                 rows[method].append(record)
@@ -66,12 +69,17 @@ def main():
                     for r in result.regions:
                         points=[tuple(p) for p in r.polygon];draw.line(points+[points[0]],fill='red',width=2)
                     preview.save(args.out/f'failed-{len(rows[method]):03}.png')
+            if 'baseline' in outputs:
+                rows['current'][-1]['semantic_output_equals_baseline']=outputs['current']==outputs['baseline']
             print(json.dumps(dict(name=source['name'],transform=transform,
                 statuses={key:value[-1]['status'] for key,value in rows.items()})),flush=True)
     report={'development_evaluation':True,'blind_evaluation':False,'general_accuracy_established':False,
         'source_images':len(sources),
         'baseline_sha256':hashlib.sha256(args.baseline_module.read_bytes()).hexdigest() if args.baseline_module else None,
         'detector_sha256':initial,'detector_unchanged_during_run':hashlib.sha256(module.read_bytes()).hexdigest()==initial,
+        'semantic_output_comparison':dict(equal=sum(r['semantic_output_equals_baseline'] for r in rows['current']),
+            different=[dict(name=r['name'],transform=r['transform']) for r in rows['current']
+                       if not r['semantic_output_equals_baseline']]) if args.baseline_module else None,
         'summaries':{key:dict(cases=len(value),passed=sum(r['passed'] for r in value),
             false_positives=sum(r['label']=='absent' and r['status']=='present' for r in value),
             median_elapsed_ms=round(statistics.median(r['elapsed_ms'] for r in value),2),

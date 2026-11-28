@@ -1,6 +1,6 @@
 # staff-presence
 
-本分支为灰度谱线提取实验，尚未合并。固定测试中的彩色噪声与税表误报已修复，低分辨率漏检和部分网格歧义仍待解决。当前对照见 [灰度第六线报告](docs/evaluation-sixth-line.md)，此前结果见 [灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
+本分支为灰度谱线提取实验，尚未合并。低对比度重试使固定原有用例从 271/298 提升到 277/298，其他公开控制组无退步；仍有 21 个低分辨率漏检和部分网格歧义。当前对照见 [低对比度重试报告](docs/evaluation-low-contrast-fallback.md)，此前结果见 [灰度第六线报告](docs/evaluation-sixth-line.md)、[灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
 
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 
@@ -65,6 +65,8 @@ python -m pytest
 本分支还核对每条候选线在灰度图中相对上下间隙的覆盖证据，并补查二值化可能丢失的相邻第六线。该核对容忍原像素中的稀疏缺口和量化位置偏差，图像边缘只取可用的背景，并在必要时继续局部窗口重试。部分网格仍有歧义；工程检查和开发集不能保证任意图片无误判。
 
 JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
+
+完整首轮未检出时，再用缓存图像降低灰度谱线提取阈值重试。仅当采用重试结果时输出 `grayscale_threshold_offset: 8`；缺少此字段表示采用首轮证据。纯色等极低对比度输入可提前结束，普通阴性图片重试可能增加耗时。当前测试通过不代表精确定位全部谱线，也不代表音符、谱号或歌词转写正确。
 
 ## 扩展评估
 

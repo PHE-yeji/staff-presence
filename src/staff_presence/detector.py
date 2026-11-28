@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageOps
 
 Status = Literal["present", "absent", "uncertain", "error"]
+_MIN_GRAY_LINE_CONTRAST = 8
 
 
 @dataclass(frozen=True)
@@ -72,11 +73,11 @@ def _rgb(image: Image.Image) -> Image.Image:
     return image.convert("RGB")
 
 
-def _binary(gray: np.ndarray) -> np.ndarray:
+def _binary(gray: np.ndarray, offset: int = 12) -> np.ndarray:
     if int(gray.max()) - int(gray.min()) < 8:
         return np.zeros_like(gray)
     return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-                                 cv2.THRESH_BINARY_INV, 41, 12)
+                                 cv2.THRESH_BINARY_INV, 41, offset)
 
 
 def _skew(binary: np.ndarray, max_angle: float) -> float:
@@ -261,17 +262,18 @@ def _gray_line_support(gray, left, right, ys, spacing, pixel_scale=1):
                 if 0<=gap<gray.shape[0] and 0<=round(gap)<gray.shape[0]]
         # At an image border, a clamped "background" would be the line itself.
         background = np.mean([runs[round(gap)-y0,left-x0:right-x0] for gap in gaps],axis=0) if gaps else None
-        support.append(float(np.mean(line-background>8)) if background is not None else 0.0)
+        support.append(float(np.mean(line-background>_MIN_GRAY_LINE_CONTRAST)) if background is not None else 0.0)
     return support
 
 
-def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scale: float) -> list[dict]:
+def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scale: float,
+               threshold_offset: int = 12) -> list[dict]:
     # Remove short dark symbols before computing the adaptive line threshold.
     # Thresholding first can both erase faint lines near notes and join letters.
     # An odd kernel has a centered anchor and does not shift grid boundaries.
     length = max(20, gray.shape[1]//22) | 1
     runs = cv2.morphologyEx(255-gray, cv2.MORPH_OPEN, np.ones((1, length), np.uint8))
-    candidates = _scan(_binary(255-runs), offset, config, pixel_scale)
+    candidates = _scan(_binary(255-runs,threshold_offset), offset, config, pixel_scale)
     result=[]
     for c in candidates:
         left,right,sp=c['left']-offset,c['right']-offset,c['spacing']
@@ -293,16 +295,12 @@ def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scal
     return result
 
 
-def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1) -> tuple:
-    angle = _skew(_binary(gray),config.max_skew_degrees)
-    transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
-    inverse = cv2.invertAffineTransform(transform)
-    deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
-    binary = _binary(deskewed)
-    candidates = _scan_gray(deskewed,0,config,pixel_scale)
-    w = binary.shape[1]
+def _view_candidates(deskewed: np.ndarray, config: DetectorConfig, pixel_scale: float = 1,
+                     threshold_offset: int = 12) -> list[dict]:
+    candidates = _scan_gray(deskewed,0,config,pixel_scale,threshold_offset)
+    w = deskewed.shape[1]
     for left,right in [(0,w//2),(w//4,3*w//4),(w//2,w)]:
-        candidates.extend(_scan_gray(deskewed[:,left:right],left,config,pixel_scale))
+        candidates.extend(_scan_gray(deskewed[:,left:right],left,config,pixel_scale,threshold_offset))
     if not candidates:
         # Short or curved fragments can be lost by a page-wide minimum run.
         # Retry smaller windows only when the normal pass found no structure.
@@ -311,20 +309,29 @@ def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1)
             if span<70:
                 continue
             for left in range(0,w-span+1,max(1,span//2)):
-                candidates.extend(_scan_gray(deskewed[:,left:left+span],left,config,pixel_scale))
+                candidates.extend(_scan_gray(deskewed[:,left:left+span],left,config,pixel_scale,threshold_offset))
             if candidates:
                 break
-    return candidates,binary,angle,inverse,deskewed
+    return candidates
 
 
-def _gray_grid_columns(gray, left, right, top, bottom, spacing):
+def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1) -> tuple:
+    angle = _skew(_binary(gray),config.max_skew_degrees)
+    transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
+    inverse = cv2.invertAffineTransform(transform)
+    deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
+    binary = _binary(deskewed)
+    return _view_candidates(deskewed,config,pixel_scale),binary,angle,inverse,deskewed
+
+
+def _gray_grid_columns(gray, left, right, top, bottom, spacing, threshold_offset=12):
     # Look for complete vertical rules, rather than stems ending inside a staff.
     length = max(8, int(np.ceil(bottom-top))+1) | 1
     x0,x1 = max(0,left-21),min(gray.shape[1],right+21)
     y0,y1 = max(0,int(top)-length),min(gray.shape[0],int(bottom)+length+1)
     ink = 255-gray[y0:y1,x0:x1]
     runs = cv2.morphologyEx(ink,cv2.MORPH_OPEN,np.ones((length,1),np.uint8))
-    vertical = _binary(255-runs)
+    vertical = _binary(255-runs,threshold_offset)
     band = 255-gray[max(0,round(top)):min(gray.shape[0],round(bottom)+1),left:right].astype(float)
     # Interpolation can leave a weak bridge below a dark stem or notehead.
     # Supplemental rules must retain ink along their full length, rather than
@@ -334,7 +341,8 @@ def _gray_grid_columns(gray, left, right, top, bottom, spacing):
     return _grid_columns(vertical,left-x0,right-x0,top-y0,bottom-y0,spacing)
 
 
-def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale, gray=None):
+def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale, gray=None,
+             threshold_offset=12):
     def original_point(x,y):
         point = inverse @ np.array([x,y,1.0])
         mapped = to_working @ np.array([point[0],point[1],1.0])
@@ -348,7 +356,7 @@ def _regions(candidates, binary, inverse, to_working, width, height, xscale, ysc
         crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
         heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
         if crossings<2 and heads<3 and gray is not None:
-            crossings=max(crossings,_gray_grid_columns(gray,left,right,ys[0],ys[-1],c['spacing']))
+            crossings=max(crossings,_gray_grid_columns(gray,left,right,ys[0],ys[-1],c['spacing'],threshold_offset))
         status = 'uncertain' if crossings>=2 and heads<3 else 'present'
         region = StaffRegion(
             bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
@@ -378,8 +386,12 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     inverted = bool(np.median(sample)<120 and np.mean(sample<128)>0.60)
     if inverted:
         gray=255-gray
-    best=None
-    magnifications=[1]+([2,3] if max(gray.shape)<900 else [])
+    # Morphology cannot increase the intensity range. Such inputs cannot pass
+    # the existing strict grayscale-line contrast check at either threshold.
+    flat=int(gray.max())-int(gray.min())<=_MIN_GRAY_LINE_CONTRAST
+    best=(0,[],0.0,0,0,list(reversed(gray.shape)),1,12) if flat else None
+    retry_views=[]
+    magnifications=[] if flat else [1]+([2,3] if max(gray.shape)<900 else [])
     for magnification in magnifications:
         # Preserve gaps in the input: smooth interpolation can turn separated
         # letter strokes into artificial continuous horizontal runs.
@@ -396,19 +408,33 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
             regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed)
             rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
             if best is None or rank>best[0]:
-                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification)
+                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,12)
             if rank==2:
                 break
+            retry_views.append((binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation))
         if best[0]==2:
             break
-    _,regions,angle,rotation,candidate_count,working_size,magnification=best
+    # Run the entire original pass first, so a weaker threshold cannot replace
+    # a result found at a later scale or orientation. Reuse prepared pixels.
+    if best[0]<2:
+        for binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation in retry_views:
+            candidates=_view_candidates(deskewed,config,magnification,8)
+            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,8)
+            rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+            if rank>best[0]:
+                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,8)
+            if rank==2:
+                break
+    _,regions,angle,rotation,candidate_count,working_size,magnification,threshold_offset=best
     status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
-    return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
-        [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),
-        diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
+    diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
                      'candidate_count':candidate_count,'polarity_inverted':inverted,
                      'rotation_correction_degrees':rotation,'sampling_magnification':magnification,
-                     'scope':'five-line structure; no note transcription'})
+                     'scope':'five-line structure; no note transcription'}
+    if threshold_offset!=12:
+        diagnostics['grayscale_threshold_offset']=threshold_offset
+    return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
+        [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),diagnostics=diagnostics)
 
 
 def detect(path: str | Path, config: DetectorConfig | None = None) -> DetectionResult:

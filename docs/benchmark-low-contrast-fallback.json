@@ -1,0 +1,289 @@
+{
+  "date": "2026-11-29",
+  "experiment": true,
+  "promoted": false,
+  "baseline_commit": "f9b43080a7cbca2d47e515d0da665a8d955dabde",
+  "detector_sha256": "5ba63ee744833c61ec4d57de24eab29e6e955158faa4ecc7742cb00a2357ba19",
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "semantic_comparison_excludes": [
+    "elapsed_ms"
+  ],
+  "unit_tests": 115,
+  "reports": {
+    "original298": {
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 727.49
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 271,
+          "false_positives": 0,
+          "uncertain": 1,
+          "median_elapsed_ms": 673.4
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 292,
+        "different_count": 6
+      },
+      "baseline_pass_regressions": 0,
+      "all_baseline_present_semantic_outputs_preserved": true,
+      "detector_stable_during_run": true,
+      "positive_views": {
+        "blur1": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 814.91
+        },
+        "clockwise90": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1631.36
+        },
+        "inverted": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 867.12
+        },
+        "longside320": {
+          "cases": 37,
+          "passed": 16,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 572.73
+        },
+        "longside640": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 123.17
+        },
+        "original": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 811.26
+        },
+        "skew15": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 766.16
+        }
+      }
+    },
+    "public65": {
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 1841.79
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 1429.8
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 0
+      },
+      "baseline_pass_regressions": 0,
+      "all_baseline_present_semantic_outputs_preserved": true,
+      "detector_stable_during_run": true
+    },
+    "public70": {
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 1717.22
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 1104.25
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 70,
+        "different_count": 0
+      },
+      "baseline_pass_regressions": 0,
+      "all_baseline_present_semantic_outputs_preserved": true,
+      "detector_stable_during_run": true
+    },
+    "jianpu80": {
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 230.0
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 175.72
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 80,
+        "different_count": 0
+      },
+      "baseline_pass_regressions": 0,
+      "all_baseline_present_semantic_outputs_preserved": true,
+      "detector_stable_during_run": true
+    },
+    "guitar35": {
+      "summaries": {
+        "current": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 716.19
+        },
+        "baseline": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 809.68
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 35,
+        "different_count": 0
+      },
+      "baseline_pass_regressions": 0,
+      "all_baseline_present_semantic_outputs_preserved": true,
+      "detector_stable_during_run": true
+    }
+  },
+  "synthetic": {
+    "cases": 120,
+    "passed": 120,
+    "failure_categories": {},
+    "seed": 73191,
+    "synthetic_only": true
+  },
+  "flat_input_benchmark": {
+    "detector_sha256": "5ba63ee744833c61ec4d57de24eab29e6e955158faa4ecc7742cb00a2357ba19",
+    "pre_guard_sha256": "ce5ec701e460d7b74dd7f883b876214ed1974fad8f2f313bb0fdd0ce07ef881a",
+    "accepted_sha256": "d2d343a51c8675e1d8a722eca63d74229f1734ad4cb25491e050958013d9948e",
+    "image_size": [
+      899,
+      899
+    ],
+    "image": "uniform white background",
+    "opencv_threads": 1,
+    "repetitions": 3,
+    "semantic_output_equal": [
+      true,
+      true,
+      true
+    ],
+    "elapsed_ms": {
+      "accepted_f9": [
+        1073.68,
+        1060.03,
+        1089.04
+      ],
+      "pre_guard": [
+        2016.69,
+        1963.95,
+        2100.66
+      ],
+      "final": [
+        4.06,
+        3.21,
+        4.93
+      ]
+    },
+    "median_elapsed_ms": {
+      "accepted_f9": 1073.68,
+      "pre_guard": 2016.69,
+      "final": 4.06
+    },
+    "general_speedup_established": false
+  },
+  "cache_probe": {
+    "detector_sha256": "5ba63ee744833c61ec4d57de24eab29e6e955158faa4ecc7742cb00a2357ba19",
+    "logical_prepared_pixel_buffers_only": true,
+    "total_process_peak_memory_measured": false,
+    "records": [
+      {
+        "marked_nonflat": false,
+        "image_size": [
+          899,
+          899
+        ],
+        "status": "absent",
+        "prepared_views": 0,
+        "unique_cached_pixel_buffers": 0,
+        "cached_pixel_bytes": 0,
+        "pixel_buffers_alive_after_return": 0,
+        "elapsed_ms": 10.33
+      },
+      {
+        "marked_nonflat": true,
+        "image_size": [
+          899,
+          899
+        ],
+        "status": "absent",
+        "prepared_views": 6,
+        "unique_cached_pixel_buffers": 12,
+        "cached_pixel_bytes": 45259256,
+        "pixel_buffers_alive_after_return": 0,
+        "elapsed_ms": 4874.78
+      },
+      {
+        "marked_nonflat": true,
+        "image_size": [
+          2600,
+          2600
+        ],
+        "status": "absent",
+        "prepared_views": 2,
+        "unique_cached_pixel_buffers": 4,
+        "cached_pixel_bytes": 27040000,
+        "pixel_buffers_alive_after_return": 0,
+        "elapsed_ms": 2981.52
+      }
+    ]
+  },
+  "independent_wheel_smoke": {
+    "cases": 10,
+    "passed": 10,
+    "installed_source_sha256": "5ba63ee744833c61ec4d57de24eab29e6e955158faa4ecc7742cb00a2357ba19"
+  },
+  "known_limitations": [
+    "21 missed positive views, all at long-side 320",
+    "Thin outer grid borders: GitHub issue #5",
+    "Dense dot/letter grid ambiguity remains",
+    "Classification passing does not establish accurate line or whole-page localization",
+    "Non-flat negative retries increase cost; no overall speedup established",
+    "No note, rhythm, clef or lyric transcription"
+  ]
+}
