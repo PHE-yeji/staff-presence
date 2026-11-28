@@ -58,6 +58,8 @@ python -m pytest
 
 该仓库的五线判定也不等于谱表完整定位。照片、裁剪图可能只定位到部分谱线，某些谱表会漏框；图片内找到可靠的一组五线结构即可判“有”。
 
+输入尺寸要求为长边至少 48、短边至少 12 像素，允许高度不足 48 像素的单行谱；尺寸合格不保证谱线仍保有足够清晰度。后续优化和新增公开样例见 [批量谱线匹配与短条输入测试](docs/evaluation-vectorization-and-strips.md)。
+
 JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
 
 ## 扩展评估
