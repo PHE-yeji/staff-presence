@@ -150,13 +150,40 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
     band=binary[max(0,int(top-sp*2)):min(binary.shape[0],int(bottom+sp*2)),left:right]
     kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(max(3,int(sp*0.70)),max(3,int(sp*0.38))))
     bodies=cv2.morphologyEx(band,cv2.MORPH_OPEN,kernel)
-    count,_,stats,centers=cv2.connectedComponentsWithStats(bodies,connectivity=8)
+    count,body_labels,stats,centers=cv2.connectedComponentsWithStats(bodies,connectivity=8)
     staff_band=binary[max(0,int(top)):min(binary.shape[0],int(bottom)+2),left:right]
     vertical=cv2.morphologyEx(staff_band,cv2.MORPH_OPEN,np.ones((max(8,int(sp*3.5)),1),np.uint8))
     columns=np.flatnonzero((vertical>0).mean(axis=0)>=0.8)
-    return sum(0.55*sp<=w<=2.1*sp and 0.30*sp<=h<=1.35*sp and w>=h*0.9 and area>=w*h*0.45
-               and not np.any(abs(columns-centers[i][0])<sp)
-               for i,(_,_,w,h,area) in enumerate(stats[1:count],1))
+    supported = 0
+    stems = None
+    for i, (x,y,w,h,area) in enumerate(stats[1:count],1):
+        if not (0.55*sp<=w<=2.1*sp and 0.30*sp<=h<=1.35*sp and w>=h*0.9 and area>=w*h*0.45):
+            continue
+        if np.any(abs(columns-centers[i][0])<sp):
+            continue
+        # Three rows span only two pixel-center units. Such thin rule aliases
+        # need independent evidence; real small heads can have attached stems.
+        if h-1 < 0.30*sp:
+            if stems is None:
+                stem_mask = cv2.morphologyEx(band,cv2.MORPH_OPEN,
+                    np.ones((max(4,int(sp*1.75))|1,1),np.uint8))
+                _,stem_labels,stem_stats,_ = cv2.connectedComponentsWithStats(stem_mask,connectivity=8)
+                stems = [(j,sx,sy,sw,sh) for j,(sx,sy,sw,sh,_) in enumerate(stem_stats[1:],1)
+                         if sw<=max(2,sp*.55)]
+            nearby = [j for j,sx,sy,sw,sh in stems
+                      if sx<=x+w+sp*.15 and sx+sw>=x-sp*.15 and sy<=y+h and sy+sh>=y
+                      and max(y-sy,sy+sh-(y+h))>=sp*1.25
+                      and min(abs((sx+sw/2)-x),abs((sx+sw/2)-(x+w)))<=sp*.4]
+            if not nearby:
+                continue
+            x0,x1 = max(0,x-1),min(band.shape[1],x+w+1)
+            y0,y1 = max(0,y-1),min(band.shape[0],y+h+1)
+            body = (body_labels[y0:y1,x0:x1] == i).astype(np.uint8)
+            touching = cv2.dilate(body,np.ones((3,3),np.uint8)) > 0
+            if not np.any(touching & np.isin(stem_labels[y0:y1,x0:x1],nearby)):
+                continue
+        supported += 1
+    return supported
 
 
 def _staff_hypotheses(ys: np.ndarray, width: int, pixel_scale: float = 1):
@@ -342,8 +369,23 @@ def _gray_grid_columns(gray, left, right, top, bottom, spacing, threshold_offset
     return _grid_columns(vertical,left-x0,right-x0,top-y0,bottom-y0,spacing)
 
 
+def _bounded_grid_columns(binary, left, right, top, bottom, spacing):
+    # Stems can cross a small staff but usually continue outside it. Context
+    # requires complete rules whose ends lie at both staff boundaries.
+    y0, y1 = max(0, int(top-spacing*2)), min(binary.shape[0], int(bottom+spacing*2)+2)
+    band = binary[y0:y1, left:right]
+    if not band.size:
+        return 0
+    vertical = cv2.morphologyEx(band, cv2.MORPH_OPEN,
+                               np.ones((max(8, int(spacing*3.5)) | 1, 1), np.uint8))
+    _, _, stats, _ = cv2.connectedComponentsWithStats(vertical, connectivity=8)
+    tolerance = max(1.0, spacing*0.25)
+    return sum(abs(y+y0-top) <= tolerance and abs(y+y0+h-1-bottom) <= tolerance
+               for _, y, _, h, _ in stats[1:])
+
+
 def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale, gray=None,
-             threshold_offset=12):
+             threshold_offset=12, grid_context=None):
     def original_point(x,y):
         point = inverse @ np.array([x,y,1.0])
         mapped = to_working @ np.array([point[0],point[1],1.0])
@@ -367,7 +409,42 @@ def _regions(candidates, binary, inverse, to_working, width, height, xscale, ysc
                 'five_lines_with_notehead_like_components' if crossings>=2 else 'five_supported_equidistant_lines',
             notehead_like_components=int(heads))
         regions.append(region)
+        if status == 'uncertain' and grid_context is not None:
+            bounded = _bounded_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing'])
+            if bounded < 2 and threshold_offset != 12 and gray is not None:
+                bounded = _bounded_grid_columns(_binary(gray,threshold_offset),left,right,ys[0],ys[-1],c['spacing'])
+            if bounded >= 2:
+                grid_context.append(region)
     return regions
+
+
+def _within_grid_context(region: StaffRegion, grid: StaffRegion) -> bool:
+    reference = np.asarray(grid.lines, dtype=float)
+    candidate = np.asarray(region.lines, dtype=float)
+    direction = reference[0, 1]-reference[0, 0]
+    length = np.linalg.norm(direction)
+    if length == 0:
+        return False
+    direction /= length
+    normal = np.array([-direction[1], direction[0]])
+    tolerance = grid.spacing_pixels*0.5
+    along, reference_along = candidate @ direction, reference @ direction
+    if along.min() < reference_along.min()-tolerance or along.max() > reference_along.max()+tolerance:
+        return False
+    # Sort the five lines in the reference frame, independent of traversal
+    # direction. Every endpoint must agree; matching only centers hides skew.
+    reference_rows = np.sort((reference @ normal).mean(axis=1))
+    rows = candidate @ normal
+    rows = rows[np.argsort(rows.mean(axis=1))]
+    return bool(np.all(abs(rows-reference_rows[:, None]) <= tolerance))
+
+
+def _preserve_grid_context(regions: list[StaffRegion], grids: list[StaffRegion]) -> None:
+    for region in regions:
+        if (region.status == 'present' and region.notehead_like_components < 3
+                and any(_within_grid_context(region, grid) for grid in grids)):
+            region.status = 'uncertain'
+            region.reason = 'five_lines_with_grid_context'
 
 
 def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> DetectionResult:
@@ -392,6 +469,7 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     flat=int(gray.max())-int(gray.min())<=_MIN_GRAY_LINE_CONTRAST
     best=(0,[],0.0,0,0,list(reversed(gray.shape)),1,12) if flat else None
     retry_views=[]
+    grid_context=[]
     magnifications=[] if flat else [1]+([2,3] if max(gray.shape)<900 else [])
     for magnification in magnifications:
         # Preserve gaps in the input: smooth interpolation can turn separated
@@ -406,7 +484,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
                 view=working
                 to_working=np.eye(3)
             candidates,binary,angle,inverse,deskewed=_scan_view(view,config,magnification)
-            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed)
+            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,grid_context=grid_context)
+            _preserve_grid_context(regions,grid_context)
             rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
             if best is None or rank>best[0]:
                 best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,12)
@@ -420,7 +499,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     if best[0]<2:
         for binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation in retry_views:
             candidates=_view_candidates(deskewed,config,magnification,8)
-            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,8)
+            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,8,grid_context)
+            _preserve_grid_context(regions,grid_context)
             rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
             if rank>best[0]:
                 best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,8)

@@ -1,0 +1,222 @@
+{
+  "date": "2026-11-29",
+  "experiment": true,
+  "promoted": false,
+  "baseline_commit": "c931c1c8374b751a9653a31a61231ee38c6175e1",
+  "detector_sha256": "727fdb963bc71ddcbeb70d6f0d621b85a7fba169b818caf2992faeed99876c44",
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "unit_tests": 172,
+  "reports": {
+    "paired298": {
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 531.88
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 507.54
+        }
+      },
+      "status_changes": [],
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 98,
+        "different_count": 200
+      },
+      "detector_stable_during_run": true,
+      "positive_views": {
+        "blur1": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 528.43
+        },
+        "clockwise90": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1101.19
+        },
+        "inverted": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 526.41
+        },
+        "longside320": {
+          "cases": 37,
+          "passed": 16,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 502.21
+        },
+        "longside640": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 90.95
+        },
+        "original": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 525.9
+        },
+        "skew15": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 555.79
+        }
+      }
+    },
+    "public65": {
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 899.43
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 894.95
+        }
+      },
+      "status_changes": [],
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 0
+      },
+      "detector_stable_during_run": true
+    },
+    "public70": {
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 967.92
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 918.62
+        }
+      },
+      "status_changes": [],
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 5
+      },
+      "detector_stable_during_run": true
+    },
+    "jianpu80": {
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 160.19
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 159.5
+        }
+      },
+      "status_changes": [],
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 80,
+        "different_count": 0
+      },
+      "detector_stable_during_run": true
+    },
+    "guitar35": {
+      "summaries": {
+        "current": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 558.97
+        },
+        "baseline": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 613.31
+        }
+      },
+      "status_changes": [],
+      "baseline_pass_regressions": [],
+      "semantic_output_comparison": {
+        "equal": 12,
+        "different_count": 23
+      },
+      "detector_stable_during_run": true
+    }
+  },
+  "synthetic120": {
+    "cases": 120,
+    "passed": 120,
+    "failure_categories": {},
+    "seed": 73191,
+    "synthetic_only": true
+  },
+  "generated_skew96": {
+    "synthetic_only": true,
+    "general_accuracy_established": false,
+    "detector_sha256": "727fdb963bc71ddcbeb70d6f0d621b85a7fba169b818caf2992faeed99876c44",
+    "detector_stable": true,
+    "baseline_sha256": "fe8f6b52b0832fb8f1f4ed906481bb98e950ec60b3735891d42d9b3a34962636",
+    "cases": 96,
+    "passed": {
+      "current": 96,
+      "baseline": 80
+    },
+    "status_changes": 16,
+    "baseline_pass_regressions": 0
+  },
+  "independent_wheel_smoke": {
+    "installed_sha256": "727fdb963bc71ddcbeb70d6f0d621b85a7fba169b818caf2992faeed99876c44",
+    "independent_install": true,
+    "cases": 19,
+    "passed": 19
+  },
+  "review_regressions_fixed": [
+    "Thin7x3 bodies with attached20px stems on1000px canvas, short and wide staff",
+    "Symmetric bounded-rail endpoint tolerance",
+    "Local contact: attached/8-neighbor bodies accepted; one blank column rejected"
+  ],
+  "known_limitations": [
+    "21 positive320views remain absent",
+    "Dense-dot/letter grid ambiguity",
+    "Only previously observed bounded grids protect a symbol-poor fragment; early present stops search",
+    "No universal accuracy or exact/complete localization established",
+    "No note, rhythm, clef or lyric transcription",
+    "Threshold6 cascade probe unpromoted; no newly present input in its limited v2 subset"
+  ],
+  "normalized_detector_sha256": "55fd38399f1bb52a45934897ce6df10fd6a1fb3cad3d7b1a441e12d238c5462e",
+  "source_hash_note": "detector_sha256 hashes raw evaluated Windows worktree bytes; normalized_detector_sha256 replaces CRLF with LF and matches the staged Git source blob"
+}

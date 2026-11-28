@@ -1,6 +1,6 @@
 # staff-presence
 
-本分支为灰度谱线提取实验，尚未合并。低对比度重试使固定原有用例从 271/298 提升到 277/298；最新修正了横线开运算偏移导致的细边框网格误判，保留现有分类通过项。仍有 21 个低分辨率漏检和部分网格歧义。当前对照见 [横线中心修正报告](docs/evaluation-grid-anchor.md) 和 [低对比度重试报告](docs/evaluation-low-contrast-fallback.md)，此前结果见 [灰度第六线报告](docs/evaluation-sixth-line.md)、[灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
+本分支为灰度谱线提取实验，尚未合并。低对比度重试使固定原有用例从 271/298 提升到 277/298；最新修正了倾斜网格的谱线碎片误判，并保留完整视图发现的局部网格歧义，专项生成用例从 80/96 提升到 96/96，原有分类无退步。仍有 21 个低分辨率漏检和部分网格歧义。当前对照见 [网格上下文报告](docs/evaluation-grid-context.md)、[横线中心修正报告](docs/evaluation-grid-anchor.md) 和 [低对比度重试报告](docs/evaluation-low-contrast-fallback.md)，此前结果见 [灰度第六线报告](docs/evaluation-sixth-line.md)、[灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
 
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 
@@ -67,6 +67,8 @@ python -m pytest
 JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
 
 完整首轮未检出时，再用缓存图像降低灰度谱线提取阈值重试。仅当采用重试结果时输出 `grayscale_threshold_offset: 8`；缺少此字段表示采用首轮证据。纯色等极低对比度输入可提前结束，普通阴性图片重试可能增加耗时。当前测试通过不代表精确定位全部谱线，也不代表音符、谱号或歌词转写正确。
+
+同一图片中，已发现的完整边框网格可为后续局部重试保留歧义，避免裁掉边框后被当作确定五线谱；不同位置的独立谱表仍可确认存在。继承歧义的区域会使用 `five_lines_with_grid_context` 原因值。专项复测可运行 `python scripts/evaluate_grid_views.py --out outputs/grid-views`。
 
 ## 扩展评估
 
