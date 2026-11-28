@@ -1,0 +1,280 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from time import perf_counter
+from typing import Literal
+import warnings
+
+import cv2
+import numpy as np
+from PIL import Image, ImageOps
+
+Status = Literal["present", "absent", "uncertain", "error"]
+
+
+@dataclass(frozen=True)
+class DetectorConfig:
+    max_side: int = 2600
+    max_skew_degrees: float = 12.0
+    min_line_support: float = 0.65
+
+
+@dataclass
+class StaffRegion:
+    bbox: list[float]
+    polygon: list[list[float]]
+    lines: list[list[list[float]]]
+    spacing_pixels: float
+    line_support: list[float]
+    status: Literal["present", "uncertain"]
+    reason: str
+    notehead_like_components: int = 0
+
+
+@dataclass
+class DetectionResult:
+    status: Status
+    has_staff: bool | None
+    image_size: list[int]
+    regions: list[StaffRegion] = field(default_factory=list)
+    deskew_degrees: float = 0.0
+    elapsed_ms: float = 0.0
+    error: str | None = None
+    source: str | None = None
+    diagnostics: dict = field(default_factory=dict)
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass
+class _Line:
+    y: float
+    left: int
+    right: int
+
+
+def open_image(path: str | Path) -> Image.Image:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with Image.open(path) as im:
+            if getattr(im, "n_frames", 1) != 1:
+                raise ValueError("Multi-frame images must be exported as individual pages first")
+            return _rgb(ImageOps.exif_transpose(im))
+
+
+def _rgb(image: Image.Image) -> Image.Image:
+    if image.mode in ("RGBA", "LA") or "transparency" in image.info:
+        rgba = image.convert("RGBA")
+        white = Image.new("RGBA", image.size, "white")
+        return Image.alpha_composite(white, rgba).convert("RGB")
+    return image.convert("RGB")
+
+
+def _binary(gray: np.ndarray) -> np.ndarray:
+    if int(gray.max()) - int(gray.min()) < 8:
+        return np.zeros_like(gray)
+    return cv2.adaptiveThreshold(gray, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                 cv2.THRESH_BINARY_INV, 41, 12)
+
+
+def _skew(binary: np.ndarray, max_angle: float) -> float:
+    h, w = binary.shape
+    factor = min(1.0, 1400 / max(h, w))
+    small = cv2.resize(binary, None, fx=factor, fy=factor, interpolation=cv2.INTER_NEAREST)
+    length = max(45, int(small.shape[1] * 0.10))
+    lines = cv2.HoughLinesP(small, 1, np.pi/720, threshold=35,
+                            minLineLength=length, maxLineGap=8)
+    if lines is None:
+        return 0.0
+    values = []
+    for x0, y0, x1, y1 in lines[:, 0]:
+        if x1 == x0:
+            continue
+        angle = float(np.degrees(np.arctan((y1-y0)/(x1-x0))))
+        if abs(angle) <= max_angle:
+            values.append((angle, float(np.hypot(x1-x0, y1-y0))))
+    if not values:
+        return 0.0
+    values.sort()
+    half = sum(weight for _, weight in values)/2
+    cumulative = 0.0
+    for angle, weight in values:
+        cumulative += weight
+        if cumulative >= half:
+            return angle
+    return 0.0
+
+
+def _line_mask(binary: np.ndarray) -> np.ndarray:
+    width = binary.shape[1]
+    joined = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((1, 3), np.uint8))
+    return cv2.morphologyEx(joined, cv2.MORPH_OPEN,
+                            np.ones((1, max(20, width//22)), np.uint8))
+
+
+def _lines(mask: np.ndarray) -> list[_Line]:
+    count, _, stats, centers = cv2.connectedComponentsWithStats(mask, connectivity=8)
+    candidates = []
+    for i in range(1, count):
+        x, y, w, h, _ = stats[i]
+        if w >= max(50, mask.shape[1]*0.13) and h <= max(8, w*0.025):
+            candidates.append(_Line(float(centers[i][1]), int(x), int(x+w)))
+    result = []
+    for line in sorted(candidates, key=lambda x:x.y):
+        if result and abs(result[-1].y-line.y) < 2.0:
+            previous = result[-1]
+            previous.y = (previous.y+line.y)/2
+            previous.left = min(previous.left, line.left)
+            previous.right = max(previous.right, line.right)
+        else:
+            result.append(line)
+    return result
+
+
+def _grid_columns(binary: np.ndarray, left: int, right: int, top: float, bottom: float, sp: float) -> int:
+    y0, y1 = max(0, int(top)), min(binary.shape[0], int(bottom)+2)
+    band = binary[y0:y1, left:right]
+    if not band.size:
+        return 0
+    vertical = cv2.morphologyEx(band, cv2.MORPH_OPEN,
+                               np.ones((max(8, int(sp*3.5)), 1), np.uint8))
+    profile = (vertical > 0).mean(axis=0) >= 0.80
+    return int(np.sum(np.diff(np.pad(profile.astype(np.int8), (1,1)))==1))
+
+
+def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: float, bottom: float, sp: float) -> int:
+    band=binary[max(0,int(top-sp*2)):min(binary.shape[0],int(bottom+sp*2)),left:right]
+    kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(max(3,int(sp*0.70)),max(3,int(sp*0.38))))
+    bodies=cv2.morphologyEx(band,cv2.MORPH_OPEN,kernel)
+    count,_,stats,_=cv2.connectedComponentsWithStats(bodies,connectivity=8)
+    return sum(0.55*sp<=w<=2.1*sp and 0.30*sp<=h<=1.35*sp and w>=h*0.9 and area>=w*h*0.45
+               for _,_,w,h,area in stats[1:count])
+
+
+def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]:
+    mask = _line_mask(binary)
+    lines = _lines(mask)
+    if len(lines) < 5:
+        return []
+    ys = np.array([line.y for line in lines])
+    seen = set()
+    result = []
+    for i, top_line in enumerate(lines):
+        for j in range(i+1, min(len(lines), i+7)):
+            for steps in range(1, 5):
+                spacing = (lines[j].y-top_line.y)/steps
+                if not 3 <= spacing <= binary.shape[1]/14:
+                    continue
+                target = top_line.y + np.arange(5)*spacing
+                selected = tuple(int(np.argmin(abs(ys-y))) for y in target)
+                if len(set(selected)) != 5 or selected in seen:
+                    continue
+                if np.max(abs(ys[list(selected)]-target)) > max(0.9, spacing*0.12):
+                    continue
+                seen.add(selected)
+                group = [lines[k] for k in selected]
+                left, right = max(l.left for l in group), min(l.right for l in group)
+                if right-left < max(65, 12*spacing):
+                    continue
+                # Do not select every second/third row from dense ruled paper.
+                extra_internal = any(k not in selected and target[0]<line.y<target[-1]
+                    and min(right,line.right)-max(left,line.left)>(right-left)*0.85
+                    for k,line in enumerate(lines))
+                if extra_internal:
+                    continue
+                # A sixth adjacent line makes this a ruling or tablature candidate.
+                extended = False
+                for y in [target[0]-spacing, target[-1]+spacing]:
+                    for line in lines:
+                        if abs(line.y-y) < max(1.2, spacing*0.17):
+                            overlap = min(right,line.right)-max(left,line.left)
+                            if overlap > (right-left)*0.7:
+                                extended = True
+                if extended:
+                    continue
+                support = []
+                for line in group:
+                    at = int(round(line.y))
+                    strip = mask[max(0,at-2):at+3,left:right]
+                    support.append(float(np.any(strip>0,axis=0).mean()))
+                if min(support) < config.min_line_support:
+                    continue
+                crossings = _grid_columns(binary,left,right,group[0].y,group[-1].y,spacing)
+                result.append(dict(left=left+offset,right=right+offset,ys=[l.y for l in group],
+                    spacing=spacing,support=support,grid_columns=crossings))
+    return result
+
+
+def _merge(candidates: list[dict]) -> list[dict]:
+    result = []
+    for candidate in sorted(candidates,key=lambda c:-(c['right']-c['left'])):
+        match = next((r for r in result if abs(r['ys'][0]-candidate['ys'][0])<r['spacing']*0.4
+                      and abs(r['ys'][-1]-candidate['ys'][-1])<r['spacing']*0.4
+                      and min(r['right'],candidate['right'])>max(r['left'],candidate['left'])),None)
+        if match is None:
+            result.append(candidate)
+        else:
+            match['grid_columns'] = max(match['grid_columns'],candidate['grid_columns'])
+    return sorted(result,key=lambda r:(r['ys'][0],r['left']))
+
+
+def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> DetectionResult:
+    start = perf_counter()
+    config = config or DetectorConfig()
+    if config.max_side < 256 or not 0<=config.max_skew_degrees<=30 or not 0<config.min_line_support<=1:
+        raise ValueError("Invalid detector configuration")
+    image = _rgb(ImageOps.exif_transpose(image))
+    width,height = image.size
+    if min(width,height) < 48:
+        return DetectionResult('error',None,[width,height],error='Image must be at least 48 pixels per side')
+    scale = min(1.0,config.max_side/max(width,height))
+    gray = np.asarray(image.convert('L'))
+    if scale < 1:
+        gray = cv2.resize(gray,None,fx=scale,fy=scale,interpolation=cv2.INTER_AREA)
+    angle = _skew(_binary(gray),config.max_skew_degrees)
+    transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
+    inverse = cv2.invertAffineTransform(transform)
+    deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
+    binary = _binary(deskewed)
+    candidates = _scan(binary,0,config)
+    w = binary.shape[1]
+    for left,right in [(0,w//2),(w//4,3*w//4),(w//2,w)]:
+        candidates.extend(_scan(binary[:,left:right],left,config))
+
+    def original_point(x,y):
+        mapped = inverse @ np.array([x,y,1.0]) / scale
+        return [round(float(np.clip(mapped[0],0,width)),2),round(float(np.clip(mapped[1],0,height)),2)]
+
+    regions = []
+    for c in _merge(candidates):
+        left,right,ys = c['left'],c['right'],c['ys']
+        polygon = [original_point(x,y) for x,y in [(left,ys[0]),(right,ys[0]),(right,ys[-1]),(left,ys[-1])]]
+        crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
+        heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
+        status = 'uncertain' if crossings>=2 and heads<3 else 'present'
+        region = StaffRegion(
+            bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
+            polygon=polygon,lines=[[original_point(left,y),original_point(right,y)] for y in ys],
+            spacing_pixels=round(c['spacing']/scale,2),line_support=[round(s,3) for s in c['support']],
+            status=status,reason='five_lines_with_grid_crossings' if status=='uncertain' else
+                'five_lines_with_notehead_like_components' if crossings>=2 else 'five_supported_equidistant_lines',
+            notehead_like_components=int(heads))
+        regions.append(region)
+    status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
+    return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
+        [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),
+        diagnostics={'method':'geometry-v1','calibrated_probability':False,'working_size':[binary.shape[1],binary.shape[0]],
+                     'candidate_count':len(candidates),'scope':'five-line structure; no note transcription'})
+
+
+def detect(path: str | Path, config: DetectorConfig | None = None) -> DetectionResult:
+    start = perf_counter()
+    try:
+        result = detect_image(open_image(path),config)
+    except (OSError, ValueError, cv2.error, Image.DecompressionBombError, Image.DecompressionBombWarning) as e:
+        result = DetectionResult('error',None,[],error=f'{type(e).__name__}: {e}')
+    result.source = str(Path(path).resolve())
+    result.elapsed_ms = round((perf_counter()-start)*1000,2)
+    return result
