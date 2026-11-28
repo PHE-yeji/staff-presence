@@ -1,0 +1,355 @@
+{
+  "date": "2026-11-29",
+  "experiment": true,
+  "promoted": false,
+  "baseline_commit": "8d516498afaec9f36de3ba950fee98a4fc52a27b",
+  "detector_sha256": "181658cab0c486ff4fe816b19ffb467d0b9ed29cf2fe252296a139afc4e7454d",
+  "detector_stable_in_all_three_runs": true,
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "unit_tests": 85,
+  "synthetic_tests": {
+    "cases": 120,
+    "passed": 120
+  },
+  "reports": {
+    "original298": {
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 271,
+          "false_positives": 0,
+          "uncertain": 2,
+          "median_elapsed_ms": 498.12
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 265,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 405.64
+        }
+      },
+      "baseline_pass_regressions": [],
+      "by_kind_and_transform": {
+        "current": {
+          "negative:clockwise90": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 532.24
+          },
+          "negative:inverted": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 510.06
+          },
+          "negative:original": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 495.1
+          },
+          "positive:blur1": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 540.7
+          },
+          "positive:clockwise90": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 1284.26
+          },
+          "positive:inverted": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 506.22
+          },
+          "positive:longside320": {
+            "cases": 37,
+            "passed": 10,
+            "false_positives": 0,
+            "uncertain": 2,
+            "median_elapsed_ms": 425.32
+          },
+          "positive:longside640": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 84.93
+          },
+          "positive:original": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 531.74
+          },
+          "positive:skew15": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 579.28
+          }
+        },
+        "baseline": {
+          "negative:clockwise90": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 390.98
+          },
+          "negative:inverted": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 417.34
+          },
+          "negative:original": {
+            "cases": 13,
+            "passed": 13,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 391.79
+          },
+          "positive:blur1": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 427.54
+          },
+          "positive:clockwise90": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 829.17
+          },
+          "positive:inverted": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 419.54
+          },
+          "positive:longside320": {
+            "cases": 37,
+            "passed": 5,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 316.59
+          },
+          "positive:longside640": {
+            "cases": 37,
+            "passed": 36,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 81.07
+          },
+          "positive:original": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 434.05
+          },
+          "positive:skew15": {
+            "cases": 37,
+            "passed": 37,
+            "false_positives": 0,
+            "uncertain": 0,
+            "median_elapsed_ms": 435.16
+          }
+        }
+      }
+    },
+    "rendered_public65": {
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 59,
+          "false_positives": 3,
+          "median_elapsed_ms": 1125.88
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 54,
+          "false_positives": 10,
+          "median_elapsed_ms": 771.5
+        }
+      },
+      "baseline_pass_regressions": [
+        {
+          "name": "fw4-3.png",
+          "status": "present",
+          "transform": "longside320"
+        },
+        {
+          "name": "fw4-5.png",
+          "status": "uncertain",
+          "transform": "longside640"
+        }
+      ],
+      "current_failures": [
+        {
+          "name": "fw4-3.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 128.08,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-4.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 53.38,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "rotate90",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 716.32,
+          "image_size": [
+            1188,
+            918
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 1629.98,
+          "image_size": [
+            247,
+            320
+          ]
+        },
+        {
+          "name": "fw4-5.png",
+          "transform": "longside640",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 4561.03,
+          "image_size": [
+            495,
+            640
+          ]
+        },
+        {
+          "name": "f1040-1.png",
+          "transform": "longside320",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 229.57,
+          "image_size": [
+            247,
+            320
+          ]
+        }
+      ]
+    },
+    "additional_public70": {
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 67,
+          "false_positives": 3,
+          "median_elapsed_ms": 929.97
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 739.17
+        }
+      },
+      "baseline_pass_regressions": [
+        {
+          "name": "pic2.png",
+          "status": "present",
+          "transform": "original"
+        },
+        {
+          "name": "pic2.png",
+          "status": "present",
+          "transform": "inverted"
+        },
+        {
+          "name": "pic2.png",
+          "status": "present",
+          "transform": "longside640"
+        }
+      ],
+      "current_failures": [
+        {
+          "name": "pic2.png",
+          "transform": "original",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 591.32,
+          "image_size": [
+            400,
+            300
+          ]
+        },
+        {
+          "name": "pic2.png",
+          "transform": "inverted",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 552.32,
+          "image_size": [
+            400,
+            300
+          ]
+        },
+        {
+          "name": "pic2.png",
+          "transform": "longside640",
+          "label": "absent",
+          "status": "present",
+          "passed": false,
+          "elapsed_ms": 514.19,
+          "image_size": [
+            400,
+            300
+          ]
+        }
+      ]
+    }
+  }
+}

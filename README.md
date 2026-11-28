@@ -1,5 +1,7 @@
 # staff-presence
 
+本分支为灰度谱线提取实验，存在新增公开负样本误报，尚未合并。完整对照及推进条件见 [本轮实验报告](docs/evaluation-gray-experimental.md)。
+
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 
 这是独立开发的 CPU 图像几何检测器，暂不需要模型权重、GPU 或网络服务。
@@ -47,9 +49,9 @@ python -m pytest
 
 ## 方法与边界
 
-背景明暗归一化 → 长横线提取 → 倾斜校正 → 五线间距与共同覆盖范围校验 → 排除六线/横格扩展 → 表格交叉线检查 → 返回区域。
+背景明暗归一化 → 倾斜校正 → 灰度长横线提取与二值化 → 五线间距与共同覆盖范围校验 → 排除六线/横格扩展 → 表格交叉线检查 → 返回区域。
 支持约 ±25° 倾斜；首轮未检测到可靠谱表时重试 90° 方向，坐标仍映射回输入图片。
-同时扫描整图和局部纵向窗口；无候选时再扫描更窄的局部窗口。小于 900 像素长边的未命中图片会做 2×/3× 重采样重试，这不能恢复原图中已丢失的谱线信息。
+同时扫描整图和局部纵向窗口；无候选时再扫描更窄的局部窗口。先做灰度横向开运算，再计算谱线阈值，减少深色音符吞掉浅色谱线的情况；网格和符头从原二值图读取，必要时补查完整灰度纵线。小于 900 像素长边的未命中图片会做 2×/3× 最近邻重采样重试，保留输入中的间断，绝对容差同时换算；这不能恢复原图中已丢失的谱线信息。
 
 当前版本面向印刷谱、扫描图、倾斜照片和空白五线谱纸。严重透视、书页弯曲、遮挡、低分辨率、手写谱仍需专项验证。
 不能从少量样例外推整体准确率。真实乐谱样本只在用户本机使用，不提交原始文件到 Git。
@@ -69,6 +71,7 @@ JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnifi
 ```powershell
 python scripts/prepare_public_controls.py --out outputs/public-controls
 python scripts/evaluate_local.py outputs/public-controls/manifest.json --out outputs/public-evaluation
+python scripts/evaluate_public_views.py --manifest outputs/public-controls/manifest.json --out outputs/public-views
 python scripts/evaluate_robustness.py outputs/local-manifest-v1.json --public-controls outputs/public-controls --out outputs/robustness
 ```
 

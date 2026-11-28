@@ -157,7 +157,7 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
                for i,(_,_,w,h,area) in enumerate(stats[1:count],1))
 
 
-def _staff_hypotheses(ys: np.ndarray, width: int):
+def _staff_hypotheses(ys: np.ndarray, width: int, pixel_scale: float = 1):
     """Yield the original ordered proposals, with nearest lines found in a batch."""
     count=len(ys)
     if count<5:
@@ -176,12 +176,12 @@ def _staff_hypotheses(ys: np.ndarray, width: int):
     # np.argmin chooses the earlier line on equal distance.
     selected=np.where(abs(ys[lower]-targets)<=abs(ys[upper]-targets),lower,upper)
     unique=np.all(np.diff(selected,axis=1)>0,axis=1)
-    aligned=np.max(abs(ys[selected]-targets),axis=1)<=np.maximum(.9,spacing*.12)
+    aligned=np.max(abs(ys[selected]-targets),axis=1)<=np.maximum(.9*pixel_scale,spacing*.12)
     for indices,target,sp in zip(selected[unique&aligned],targets[unique&aligned],spacing[unique&aligned]):
         yield tuple(indices.tolist()),target,float(sp)
 
 
-def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]:
+def _scan(binary: np.ndarray, offset: int, config: DetectorConfig, pixel_scale: float = 1) -> list[dict]:
     mask = _line_mask(binary)
     lines = _lines(mask)
     if len(lines) < 5:
@@ -189,14 +189,14 @@ def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]
     ys = np.array([line.y for line in lines])
     seen = set()
     result = []
-    for selected,target,spacing in _staff_hypotheses(ys,binary.shape[1]):
+    for selected,target,spacing in _staff_hypotheses(ys,binary.shape[1],pixel_scale):
         if selected in seen:
             continue
         seen.add(selected)
         group = [lines[k] for k in selected]
         gaps=np.diff([line.y for line in group])
         median_gap=float(np.median(gaps))
-        if np.max(abs(gaps-median_gap))>max(1.0,median_gap*0.18):
+        if np.max(abs(gaps-median_gap))>max(pixel_scale,median_gap*0.18):
             continue
         left, right = max(l.left for l in group), min(l.right for l in group)
         if right-left < max(65, 12*spacing):
@@ -211,7 +211,7 @@ def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]
         extended = False
         for y in [target[0]-spacing, target[-1]+spacing]:
             for line in lines:
-                if abs(line.y-y) < max(1.2, spacing*0.17):
+                if abs(line.y-y) < max(1.2*pixel_scale, spacing*0.17):
                     overlap = min(right,line.right)-max(left,line.left)
                     if overlap > (right-left)*0.7:
                         extended = True
@@ -243,16 +243,25 @@ def _merge(candidates: list[dict]) -> list[dict]:
     return sorted(result,key=lambda r:(r['ys'][0],r['left']))
 
 
-def _scan_view(gray: np.ndarray, config: DetectorConfig) -> tuple:
+def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scale: float) -> list[dict]:
+    # Remove short dark symbols before computing the adaptive line threshold.
+    # Thresholding first can both erase faint lines near notes and join letters.
+    # An odd kernel has a centered anchor and does not shift grid boundaries.
+    length = max(20, gray.shape[1]//22) | 1
+    runs = cv2.morphologyEx(255-gray, cv2.MORPH_OPEN, np.ones((1, length), np.uint8))
+    return _scan(_binary(255-runs), offset, config, pixel_scale)
+
+
+def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1) -> tuple:
     angle = _skew(_binary(gray),config.max_skew_degrees)
     transform = cv2.getRotationMatrix2D((gray.shape[1]/2,gray.shape[0]/2),angle,1)
     inverse = cv2.invertAffineTransform(transform)
     deskewed = cv2.warpAffine(gray,transform,(gray.shape[1],gray.shape[0]),borderValue=255)
     binary = _binary(deskewed)
-    candidates = _scan(binary,0,config)
+    candidates = _scan_gray(deskewed,0,config,pixel_scale)
     w = binary.shape[1]
     for left,right in [(0,w//2),(w//4,3*w//4),(w//2,w)]:
-        candidates.extend(_scan(binary[:,left:right],left,config))
+        candidates.extend(_scan_gray(deskewed[:,left:right],left,config,pixel_scale))
     if not candidates:
         # Short or curved fragments can be lost by a page-wide minimum run.
         # Retry smaller windows only when the normal pass found no structure.
@@ -261,13 +270,30 @@ def _scan_view(gray: np.ndarray, config: DetectorConfig) -> tuple:
             if span<70:
                 continue
             for left in range(0,w-span+1,max(1,span//2)):
-                candidates.extend(_scan(binary[:,left:left+span],left,config))
+                candidates.extend(_scan_gray(deskewed[:,left:left+span],left,config,pixel_scale))
             if candidates:
                 break
-    return candidates,binary,angle,inverse
+    return candidates,binary,angle,inverse,deskewed
 
 
-def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale):
+def _gray_grid_columns(gray, left, right, top, bottom, spacing):
+    # Look for complete vertical rules, rather than stems ending inside a staff.
+    length = max(8, int(np.ceil(bottom-top))+1) | 1
+    x0,x1 = max(0,left-21),min(gray.shape[1],right+21)
+    y0,y1 = max(0,int(top)-length),min(gray.shape[0],int(bottom)+length+1)
+    ink = 255-gray[y0:y1,x0:x1]
+    runs = cv2.morphologyEx(ink,cv2.MORPH_OPEN,np.ones((length,1),np.uint8))
+    vertical = _binary(255-runs)
+    band = 255-gray[max(0,round(top)):min(gray.shape[0],round(bottom)+1),left:right].astype(float)
+    # Interpolation can leave a weak bridge below a dark stem or notehead.
+    # Supplemental rules must retain ink along their full length, rather than
+    # getting most of their strength from a short dark body.
+    coherent = band.min(axis=0)>=0.5*np.median(band,axis=0)
+    vertical[:,np.arange(left-x0,right-x0)[~coherent]]=0
+    return _grid_columns(vertical,left-x0,right-x0,top-y0,bottom-y0,spacing)
+
+
+def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale, gray=None):
     def original_point(x,y):
         point = inverse @ np.array([x,y,1.0])
         mapped = to_working @ np.array([point[0],point[1],1.0])
@@ -280,6 +306,8 @@ def _regions(candidates, binary, inverse, to_working, width, height, xscale, ysc
         polygon = [original_point(x,y) for x,y in [(left,ys[0]),(right,ys[0]),(right,ys[-1]),(left,ys[-1])]]
         crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
         heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
+        if crossings<2 and heads<3 and gray is not None:
+            crossings=max(crossings,_gray_grid_columns(gray,left,right,ys[0],ys[-1],c['spacing']))
         status = 'uncertain' if crossings>=2 and heads<3 else 'present'
         region = StaffRegion(
             bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
@@ -312,7 +340,9 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     best=None
     magnifications=[1]+([2,3] if max(gray.shape)<900 else [])
     for magnification in magnifications:
-        working=gray if magnification==1 else cv2.resize(gray,None,fx=magnification,fy=magnification,interpolation=cv2.INTER_CUBIC)
+        # Preserve gaps in the input: smooth interpolation can turn separated
+        # letter strokes into artificial continuous horizontal runs.
+        working=gray if magnification==1 else cv2.resize(gray,None,fx=magnification,fy=magnification,interpolation=cv2.INTER_NEAREST)
         xscale,yscale=width/working.shape[1],height/working.shape[0]
         for rotation in [0,90]:
             if rotation:
@@ -321,8 +351,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
             else:
                 view=working
                 to_working=np.eye(3)
-            candidates,binary,angle,inverse=_scan_view(view,config)
-            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale)
+            candidates,binary,angle,inverse,deskewed=_scan_view(view,config,magnification)
+            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed)
             rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
             if best is None or rank>best[0]:
                 best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification)
