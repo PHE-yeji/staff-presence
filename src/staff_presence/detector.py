@@ -148,9 +148,13 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
     band=binary[max(0,int(top-sp*2)):min(binary.shape[0],int(bottom+sp*2)),left:right]
     kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(max(3,int(sp*0.70)),max(3,int(sp*0.38))))
     bodies=cv2.morphologyEx(band,cv2.MORPH_OPEN,kernel)
-    count,_,stats,_=cv2.connectedComponentsWithStats(bodies,connectivity=8)
+    count,_,stats,centers=cv2.connectedComponentsWithStats(bodies,connectivity=8)
+    staff_band=binary[max(0,int(top)):min(binary.shape[0],int(bottom)+2),left:right]
+    vertical=cv2.morphologyEx(staff_band,cv2.MORPH_OPEN,np.ones((max(8,int(sp*3.5)),1),np.uint8))
+    columns=np.flatnonzero((vertical>0).mean(axis=0)>=0.8)
     return sum(0.55*sp<=w<=2.1*sp and 0.30*sp<=h<=1.35*sp and w>=h*0.9 and area>=w*h*0.45
-               for _,_,w,h,area in stats[1:count])
+               and not np.any(abs(columns-centers[i][0])<sp)
+               for i,(_,_,w,h,area) in enumerate(stats[1:count],1))
 
 
 def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]:
@@ -175,6 +179,9 @@ def _scan(binary: np.ndarray, offset: int, config: DetectorConfig) -> list[dict]
                     continue
                 seen.add(selected)
                 group = [lines[k] for k in selected]
+                gaps=np.diff([line.y for line in group])
+                if np.max(abs(gaps-np.median(gaps)))>max(1.0,float(np.median(gaps))*0.18):
+                    continue
                 left, right = max(l.left for l in group), min(l.right for l in group)
                 if right-left < max(65, 12*spacing):
                     continue
@@ -286,29 +293,35 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     inverted = bool(np.median(sample)<120 and np.mean(sample<128)>0.60)
     if inverted:
         gray=255-gray
-    xscale,yscale=width/gray.shape[1],height/gray.shape[0]
     best=None
-    for rotation in [0,90]:
-        if rotation:
-            view=cv2.rotate(gray,cv2.ROTATE_90_CLOCKWISE)
-            to_working=np.array([[0,1,0],[-1,0,gray.shape[0]-1],[0,0,1]],dtype=float)
-        else:
-            view=gray
-            to_working=np.eye(3)
-        candidates,binary,angle,inverse=_scan_view(view,config)
-        regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale)
-        rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
-        if best is None or rank>best[0]:
-            best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)))
-        if rank==2:
+    magnifications=[1]+([2,3] if max(gray.shape)<900 else [])
+    for magnification in magnifications:
+        working=gray if magnification==1 else cv2.resize(gray,None,fx=magnification,fy=magnification,interpolation=cv2.INTER_CUBIC)
+        xscale,yscale=width/working.shape[1],height/working.shape[0]
+        for rotation in [0,90]:
+            if rotation:
+                view=cv2.rotate(working,cv2.ROTATE_90_CLOCKWISE)
+                to_working=np.array([[0,1,0],[-1,0,working.shape[0]-1],[0,0,1]],dtype=float)
+            else:
+                view=working
+                to_working=np.eye(3)
+            candidates,binary,angle,inverse=_scan_view(view,config)
+            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale)
+            rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+            if best is None or rank>best[0]:
+                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification)
+            if rank==2:
+                break
+        if best[0]==2:
             break
-    _,regions,angle,rotation,candidate_count,working_size=best
+    _,regions,angle,rotation,candidate_count,working_size,magnification=best
     status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
     return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
         [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),
         diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
                      'candidate_count':candidate_count,'polarity_inverted':inverted,
-                     'rotation_correction_degrees':rotation,'scope':'five-line structure; no note transcription'})
+                     'rotation_correction_degrees':rotation,'sampling_magnification':magnification,
+                     'scope':'five-line structure; no note transcription'})
 
 
 def detect(path: str | Path, config: DetectorConfig | None = None) -> DetectionResult:

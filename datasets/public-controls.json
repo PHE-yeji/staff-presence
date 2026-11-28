@@ -1,0 +1,63 @@
+{
+  "snapshot_date": "2026-11-29",
+  "render_dpi": 108,
+  "labels": "All image and PDF pages visually reviewed as non-score inputs; no staff notation.",
+  "sources": [
+    {
+      "name": "doclaynet.png",
+      "url": "https://raw.githubusercontent.com/DS4SD/DocLayNet/main/assets/132a855ee8b23533d8ae69af0049c038171a06ddfcac892c3c6d7e6b4091c642.png",
+      "sha256": "70415854a072c031031037cddc729eb966ea29df296ba98b505aff01ef2bd033",
+      "bytes": 458972,
+      "label": "absent"
+    },
+    {
+      "name": "chessboard.png",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/chessboard.png",
+      "sha256": "7f5ce40e4fa457ad05d84b247f62ef1a3fc4f5fdb09f15a6c8c5a558784c59e7",
+      "bytes": 27835,
+      "label": "absent"
+    },
+    {
+      "name": "sudoku.png",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/sudoku.png",
+      "sha256": "3cd9ab173f7178c0a16bba9f867062b58b5d60918d5aeb8ced85cba0b24c353a",
+      "bytes": 250720,
+      "label": "absent"
+    },
+    {
+      "name": "building.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/building.jpg",
+      "sha256": "742a1baad62ac82e91e718e77eedf7e85c2eddc4badfb8c87c6cbc86c45a8b07",
+      "bytes": 79718,
+      "label": "absent"
+    },
+    {
+      "name": "fruits.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/fruits.jpg",
+      "sha256": "9c031d80a1c52da5eca790db896baffec6a7e52bf786cdb7bbfca5c7f880e6a1",
+      "bytes": 82429,
+      "label": "absent"
+    },
+    {
+      "name": "left01.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/left01.jpg",
+      "sha256": "9621899098adffa1440c8264606bb7be535ccfd9ad126ae8e0bd9b0c5a5b8676",
+      "bytes": 27908,
+      "label": "absent"
+    },
+    {
+      "name": "fw4.pdf",
+      "url": "https://www.irs.gov/pub/irs-pdf/fw4.pdf",
+      "sha256": "92444d8856ce55d9e25dca8b6d1420634fc68b11e1ab1f760916ea29ddd312b2",
+      "bytes": 208845,
+      "label": "absent"
+    },
+    {
+      "name": "f1040.pdf",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+      "sha256": "3d31c226df0d189ced80e039d01cf0f8820c1019681a0f0ca6264de277b7e982",
+      "bytes": 220237,
+      "label": "absent"
+    }
+  ]
+}

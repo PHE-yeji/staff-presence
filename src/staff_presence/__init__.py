@@ -2,4 +2,4 @@
 from .detector import DetectionResult, DetectorConfig, StaffRegion, detect, detect_image
 
 __all__ = ["DetectionResult", "DetectorConfig", "StaffRegion", "detect", "detect_image"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"

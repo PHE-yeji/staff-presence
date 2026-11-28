@@ -32,6 +32,8 @@ def main():
     parser.add_argument('--baseline-module',type=Path)
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
+    current_module=Path(sys.modules[detect_image.__module__].__file__)
+    current_sha=hashlib.sha256(current_module.read_bytes()).hexdigest()
     baseline=None
     if args.baseline_module:
         spec=importlib.util.spec_from_file_location('baseline_staff_detector',args.baseline_module)
@@ -72,6 +74,8 @@ def main():
                 ('clockwise90',image.transpose(Image.Transpose.ROTATE_270))]:
                 evaluate('public-'+path.name+'-'+transform,variant,['absent'],str(path),'negative',transform)
     report={'development_evaluation':True,'blind_evaluation':False,'general_accuracy_established':False,
+            'current_detector_sha256':current_sha,
+            'current_detector_unchanged_during_run':hashlib.sha256(current_module.read_bytes()).hexdigest()==current_sha,
             'baseline_sha256':hashlib.sha256(args.baseline_module.read_bytes()).hexdigest() if args.baseline_module else None,
             'summaries':{name:summary(rows) for name,rows in records.items()},'rows':records,
             'by_kind_and_transform':{method:{f'{kind}:{transform}':summary([r for r in rows if r['kind']==kind and r['transform']==transform])

@@ -155,3 +155,24 @@ def test_resolved_low_resolution_lines_two_to_three_pixels_apart():
     for y in [20,22,25,27,30]:
         draw.line((20,y,300,y),fill='black',width=1)
     assert detect_image(image).status=='present'
+
+
+def test_unequal_table_rules_do_not_form_a_staff():
+    image=canvas((1200,800));draw=ImageDraw.Draw(image)
+    for y in [200,236,263,299,335]:
+        draw.line((150,y,850,y),fill='black',width=2)
+    assert detect_image(image).status=='absent'
+
+
+def test_downsampled_printed_staff_recovers_with_multiscale_evidence():
+    image=ruled(spacing=8,notes=True).resize((280,182),Image.Resampling.LANCZOS)
+    result=detect_image(image)
+    assert result.status=='present'
+    assert result.image_size==[280,182]
+    assert all(0<=x<=280 and 0<=y<=182 for r in result.regions for x,y in r.polygon)
+
+
+def test_small_grid_intersections_are_not_noteheads():
+    image=ruled(grid=True,spacing=25,size=(1200,800),box=(60,220,1140))
+    image.thumbnail((320,320))
+    assert detect_image(image).status=='uncertain'
