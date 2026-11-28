@@ -1,6 +1,6 @@
 # staff-presence
 
-本分支为灰度谱线提取实验，尚未合并。上一轮彩色噪声误报已在固定测试中修复，表格文字误报和低分辨率漏检仍待解决。当前对照见 [灰度对比核验报告](docs/evaluation-line-contrast.md)，此前结果见 [灰度提取实验报告](docs/evaluation-gray-experimental.md)。
+本分支为灰度谱线提取实验，尚未合并。固定测试中的彩色噪声与税表误报已修复，低分辨率漏检和部分网格歧义仍待解决。当前对照见 [灰度第六线报告](docs/evaluation-sixth-line.md)，此前结果见 [灰度对比核验](docs/evaluation-line-contrast.md) 和 [灰度提取实验](docs/evaluation-gray-experimental.md)。
 
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 
@@ -62,7 +62,7 @@ python -m pytest
 
 输入尺寸要求为长边至少 48、短边至少 12 像素，允许高度不足 48 像素的单行谱；尺寸合格不保证谱线仍保有足够清晰度。后续优化和新增公开样例见 [批量谱线匹配与短条输入测试](docs/evaluation-vectorization-and-strips.md)。
 
-本分支还核对每条候选线在灰度图中相对上下间隙的覆盖证据。该核对容忍原像素中的稀疏缺口，并在必要时继续局部窗口重试，用于减少纹理和宽色块造成的伪谱线。部分表格文字仍可能误报；工程检查和开发集不能保证任意图片无误判。
+本分支还核对每条候选线在灰度图中相对上下间隙的覆盖证据，并补查二值化可能丢失的相邻第六线。该核对容忍原像素中的稀疏缺口和量化位置偏差，图像边缘只取可用的背景，并在必要时继续局部窗口重试。部分网格仍有歧义；工程检查和开发集不能保证任意图片无误判。
 
 JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
 
@@ -80,6 +80,8 @@ python scripts/evaluate_robustness.py outputs/local-manifest-v1.json --public-co
 `local-manifest-v1.json` 是本机私有清单，不随仓库分发。清单包含 `cases` 数组，每项为 `name`、`image`、`kind`、`acceptable_statuses`；`kind` 以 `user_score` 开头的条目会进入正样本变换评估。公开样本源文件哈希变化时，下载脚本会停止，需重新查看内容并确认标签。
 
 外部简谱行图的固定来源与哈希见 `datasets/public-jianpu-controls.json`。使用同一下载脚本的 `--sources` 参数准备，再交给 `evaluate_public_views.py`；这些是 16 张预先查看的渲染图，旋转/缩图等视图不能当成独立来源，也不能代替实拍简谱测试。原始图片不提交到 Git。
+
+`datasets/public-guitar-mixed-controls.json` 另含 7 张预先查看的五线谱/TAB 混合练习图片。它们是 3 个练习的渲染/人工降质版本，统一作为含五线谱的正样本，不作为纯六线谱阴性或实拍验证。
 
 ## 开发记录
 

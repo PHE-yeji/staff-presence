@@ -257,9 +257,11 @@ def _gray_line_support(gray, left, right, ys, spacing, pixel_scale=1):
     for y in ys:
         at = round(y)-y0
         line = runs[max(0,at-radius):min(runs.shape[0],at+radius+1),left-x0:right-x0].max(axis=0)
-        above = runs[max(0,round(y-spacing/2)-y0),left-x0:right-x0]
-        below = runs[min(runs.shape[0]-1,round(y+spacing/2)-y0),left-x0:right-x0]
-        support.append(float(np.mean(line-(above+below)/2>8)))
+        gaps = [gap for gap in [y-spacing/2,y+spacing/2]
+                if 0<=gap<gray.shape[0] and 0<=round(gap)<gray.shape[0]]
+        # At an image border, a clamped "background" would be the line itself.
+        background = np.mean([runs[round(gap)-y0,left-x0:right-x0] for gap in gaps],axis=0) if gaps else None
+        support.append(float(np.mean(line-background>8)) if background is not None else 0.0)
     return support
 
 
@@ -270,8 +272,25 @@ def _scan_gray(gray: np.ndarray, offset: int, config: DetectorConfig, pixel_scal
     length = max(20, gray.shape[1]//22) | 1
     runs = cv2.morphologyEx(255-gray, cv2.MORPH_OPEN, np.ones((1, length), np.uint8))
     candidates = _scan(_binary(255-runs), offset, config, pixel_scale)
-    return [c for c in candidates if min(_gray_line_support(
-        gray,c['left']-offset,c['right']-offset,c['ys'],c['spacing'],pixel_scale))>=config.min_line_support]
+    result=[]
+    for c in candidates:
+        left,right,sp=c['left']-offset,c['right']-offset,c['spacing']
+        # Thresholding can hide a weak sixth rule while preserving five dark
+        # ones. Search around its expected row to allow source-pixel rounding,
+        # without reaching a neighboring member of the selected five lines.
+        tolerance=min(max(1.2*pixel_scale,sp*.17),sp*.49)
+        adjacent=[]
+        for y in [c['ys'][0]-sp,c['ys'][-1]+sp]:
+            adjacent.extend(range(max(0,int(np.ceil(y-tolerance))),
+                                  min(gray.shape[0]-1,int(np.floor(y+tolerance)))+1))
+        positions=sorted(set(c['ys']+adjacent))
+        scores=dict(zip(positions,_gray_line_support(gray,left,right,positions,sp,pixel_scale)))
+        if min(scores[y] for y in c['ys'])<config.min_line_support:
+            continue
+        if any(scores[y]>.7 for y in adjacent):
+            continue
+        result.append(c)
+    return result
 
 
 def _scan_view(gray: np.ndarray, config: DetectorConfig, pixel_scale: float = 1) -> tuple:
