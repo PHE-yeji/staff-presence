@@ -56,3 +56,9 @@ python -m pytest
 详见 [开发设计](docs/design.md)、[第一版实测](docs/evaluation-v0.1.md) 与 `outputs/` 中本机评估结果。
 
 该仓库的五线判定也不等于谱表完整定位。照片、裁剪图可能只定位到部分谱线，某些谱表会漏框；图片内找到可靠的一组五线结构即可判“有”。
+
+## 开发记录
+
+GitHub 仓库：https://github.com/PHE-yeji/staff-presence
+
+`main` 保存项目基线，开发使用 `codex/` 分支。后续修改通过提交、推送和 Pull Request 保留变更原因、测试结果与代码历史。仓库自动运行 Windows/Linux、Python 3.11/3.12 测试及构建。
