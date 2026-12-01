@@ -1,6 +1,6 @@
 # staff-presence
 
-本分支为尚未合并的检测实验，当前重点是学生作业图片与平面旋转。最新方法和结果见 [作业图片与旋转评测](docs/evaluation-homework-rotation.md)。此前低对比度重试使固定原有用例从 271/298 提升到 277/298，网格上下文修正使专项生成用例从 80/96 提升到 96/96；仍有低分辨率漏检和部分网格歧义。历史对照见 [网格上下文报告](docs/evaluation-grid-context.md)、[横线中心修正报告](docs/evaluation-grid-anchor.md)、[低对比度重试报告](docs/evaluation-low-contrast-fallback.md)、[灰度第六线报告](docs/evaluation-sixth-line.md) 与 [灰度提取实验](docs/evaluation-gray-experimental.md)。
+本分支为尚未合并的检测实验，当前重点是学生作业图片与平面旋转。最新方法和结果见 [真实手写照片与局部方向评测](docs/evaluation-local-direction.md)，此前的全方向搜索见 [作业图片与旋转评测](docs/evaluation-homework-rotation.md)。此前低对比度重试使固定原有用例从 271/298 提升到 277/298，网格上下文修正使专项生成用例从 80/96 提升到 96/96；仍有低分辨率漏检和部分网格歧义。历史对照见 [网格上下文报告](docs/evaluation-grid-context.md)、[横线中心修正报告](docs/evaluation-grid-anchor.md)、[低对比度重试报告](docs/evaluation-low-contrast-fallback.md)、[灰度第六线报告](docs/evaluation-sixth-line.md) 与 [灰度提取实验](docs/evaluation-gray-experimental.md)。
 
 输入图片，判断是否存在五线谱，并定位谱表。不转写音符、节奏或歌词。
 
@@ -53,10 +53,11 @@ python -m pytest
 
 背景明暗归一化 → 倾斜校正 → 灰度长横线提取与二值化 → 五线间距与共同覆盖范围校验 → 排除六线/横格扩展 → 表格交叉线检查 → 返回区域。
 默认配置覆盖 0–360° 平面旋转方向：完成原有 0/90° 搜索和低对比度重试后，仍无确定结果时再搜索 45/135° 方向，各自估计约 ±25° 残余倾斜。对角线阶段只用粗旋转图估角，最终从原灰度图一次变换到扩展画布，减少薄线损失和边框裁切；区域坐标仍回映原图。自行减小 `max_skew_degrees` 可能留下方向空档。
+完整搜索仍无确定结果时，再从内容区域的六个局部窗口估计方向，恢复同一页上方向不同的五线组。重试仍从工作源图一次生成，并沿用第六线、网格和原图坐标核验；只调整横向扫描窗口，保留完整纵向上下文。成功的原有搜索结果保持优先。
 同时扫描整图和局部纵向窗口；无候选时再扫描更窄的局部窗口。先做灰度横向开运算，再计算谱线阈值，减少深色音符吞掉浅色谱线的情况；网格和符头从原二值图读取，必要时补查完整灰度纵线。小于 900 像素长边的未命中图片会做 2×/3× 最近邻重采样重试，保留输入中的间断，绝对容差同时换算；这不能恢复原图中已丢失的谱线信息。
 
 当前版本面向印刷谱、扫描图、倾斜照片和空白五线谱纸。严重透视、书页弯曲、遮挡、低分辨率、手写谱仍需专项验证。
-旋转方向覆盖不等于任意相机俯仰角均能识别。真实学生手写作业照片尚未验证；生成的笔迹、阴影和透视测试仅用于开发回归。对角线重试会增加部分阴性图片的耗时。
+旋转方向覆盖不等于任意相机俯仰角均能识别。已加入两张用户提供的真实手写作业照片及其旋转视图，见 [实拍评测](docs/evaluation-local-direction.md)；生成的笔迹、阴影和透视测试仍用于开发回归。这些相关视图不能代替更多独立实拍样本。对角线及局部方向重试会增加部分阴性图片的耗时。
 不能从少量样例外推整体准确率。真实乐谱样本只在用户本机使用，不提交原始文件到 Git。
 
 详见 [开发设计](docs/design.md)、[第一版实测](docs/evaluation-v0.1.md)、[v0.2 鲁棒性测试](docs/evaluation-v0.2.md) 与 `outputs/` 中本机评估结果。
@@ -71,6 +72,7 @@ python -m pytest
 
 JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
 `rotation_correction_degrees` 是采用的粗旋转方向，`deskew_degrees` 是该视图下估计的残余倾斜；二者不表示相机的三维姿态。
+采用局部方向重试时，另输出 `local_direction_correction_degrees`；`deskew_degrees` 包含该附加校正，最终残余角仍受 `max_skew_degrees` 限制。
 
 完整首轮未检出时，再用缓存图像降低灰度谱线提取阈值重试。仅当采用重试结果时输出 `grayscale_threshold_offset: 8`；缺少此字段表示采用首轮证据。纯色等极低对比度输入可提前结束，普通阴性图片重试可能增加耗时。当前测试通过不代表精确定位全部谱线，也不代表音符、谱号或歌词转写正确。
 

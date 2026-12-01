@@ -1,0 +1,428 @@
+{
+  "date": "2026-12-02",
+  "baseline_commit": "89ebcc8cc9219788e8db87b1b5e4dd615b2fa59c",
+  "candidate_branch": "codex/grayscale-staff-evaluation",
+  "implementation_commit": "bdd67af6fc59f2c2d432ed580a39ce810db1a948",
+  "experiment": true,
+  "promoted": false,
+  "detector_sha256": "9655243f12eab916f97080e354f0cea0337d51de1f23587357ab2f00b1f7e049",
+  "detector_lf_sha256": "71b3a6b198f7fba1783ffe798c7dbf2fc7776ca639390efe6c5e86c9cd533322",
+  "detector_git_blob": "dae6cd6d963531689f5ebb59736a87a999f90c10",
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "independent_real_handwritten_sources": 2,
+  "unit_tests": 229,
+  "reports": {
+    "paired298": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1153.76,
+          "failure_count": 21
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1122.0,
+          "failure_count": 21
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 298,
+        "different_count": 0
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0
+    },
+    "public65": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 4470.5,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 3357.14,
+          "failure_count": 0
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 0
+      }
+    },
+    "public70": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 67,
+          "false_positives": 0,
+          "median_elapsed_ms": 4069.44,
+          "failure_count": 3
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 67,
+          "false_positives": 0,
+          "median_elapsed_ms": 3813.22,
+          "failure_count": 3
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 70,
+        "different_count": 0
+      },
+      "failures": [
+        {
+          "name": "pic2.png",
+          "transform": "original",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 7811.04,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": true
+        },
+        {
+          "name": "pic2.png",
+          "transform": "inverted",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 9234.8,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": true
+        },
+        {
+          "name": "pic2.png",
+          "transform": "longside640",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 8496.07,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": true
+        }
+      ]
+    },
+    "jianpu80": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 1022.35,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 876.24,
+          "failure_count": 0
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 80,
+        "different_count": 0
+      }
+    },
+    "guitar35": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 692.69,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 700.14,
+          "failure_count": 0
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 35,
+        "different_count": 0
+      }
+    },
+    "homework312": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 312,
+          "passed": 312,
+          "false_positives": 0,
+          "median_elapsed_ms": 2682.41,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 312,
+          "passed": 312,
+          "false_positives": 0,
+          "median_elapsed_ms": 2609.83,
+          "failure_count": 0
+        }
+      },
+      "failures": []
+    },
+    "skew96": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "passed": 96,
+          "failure_count": 0,
+          "cases": 96
+        },
+        "baseline": {
+          "passed": 96,
+          "failure_count": 0,
+          "cases": 96
+        }
+      },
+      "failures": []
+    },
+    "user36": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 36,
+          "passed": 36,
+          "false_positives": 0,
+          "median_elapsed_ms": 1838.09,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 36,
+          "passed": 36,
+          "false_positives": 0,
+          "median_elapsed_ms": 1709.76,
+          "failure_count": 0
+        }
+      }
+    },
+    "dense360": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 360,
+          "passed": 360,
+          "false_positives": 0,
+          "median_elapsed_ms": 71.08,
+          "failure_count": 0
+        }
+      }
+    },
+    "bordered24": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 24,
+          "passed": 24,
+          "false_positives": 0,
+          "median_elapsed_ms": 945.51,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 24,
+          "passed": 24,
+          "false_positives": 0,
+          "median_elapsed_ms": 1008.38,
+          "failure_count": 0
+        }
+      }
+    },
+    "synthetic120": {
+      "cases": 120,
+      "passed": 120,
+      "synthetic_only": true,
+      "legacy_report_without_module_hash": true
+    }
+  },
+  "actual_photo_rotations": {
+    "cases": 48,
+    "baseline_passed": 36,
+    "passed": 48,
+    "angle_step": 15,
+    "resample": "BICUBIC",
+    "independent_sources": 2,
+    "by_source": [
+      {
+        "source": 1,
+        "cases": 24,
+        "baseline_passed": 24,
+        "passed": 24
+      },
+      {
+        "source": 2,
+        "cases": 24,
+        "baseline_passed": 12,
+        "passed": 24
+      }
+    ]
+  },
+  "resized_actual_photos": {
+    "cases": 48,
+    "summaries": {
+      "current": {
+        "cases": 48,
+        "passed": 43,
+        "failures": [
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 30,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 60,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 135,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 225,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 315,
+            "status": "uncertain"
+          }
+        ]
+      },
+      "baseline": {
+        "cases": 48,
+        "passed": 36,
+        "failures": [
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 30,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 60,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 135,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 225,
+            "status": "uncertain"
+          },
+          {
+            "image": 1,
+            "longside": 320,
+            "angle": 315,
+            "status": "uncertain"
+          },
+          {
+            "image": 2,
+            "longside": 320,
+            "angle": 30,
+            "status": "uncertain"
+          },
+          {
+            "image": 2,
+            "longside": 320,
+            "angle": 135,
+            "status": "uncertain"
+          },
+          {
+            "image": 2,
+            "longside": 320,
+            "angle": 225,
+            "status": "uncertain"
+          },
+          {
+            "image": 2,
+            "longside": 960,
+            "angle": 0,
+            "status": "absent"
+          },
+          {
+            "image": 2,
+            "longside": 960,
+            "angle": 90,
+            "status": "absent"
+          },
+          {
+            "image": 2,
+            "longside": 960,
+            "angle": 180,
+            "status": "absent"
+          },
+          {
+            "image": 2,
+            "longside": 960,
+            "angle": 225,
+            "status": "absent"
+          }
+        ]
+      }
+    },
+    "long_sides": [
+      320,
+      640,
+      960
+    ],
+    "angles": [
+      0,
+      30,
+      60,
+      90,
+      135,
+      180,
+      225,
+      315
+    ],
+    "resample": "BICUBIC",
+    "independent_sources": 2
+  },
+  "installed_wheel_checks": 37
+}

@@ -9,5 +9,5 @@
 
 - [x] Add generic mixed-direction positive and ruling/grid negative regressions; verify baseline failures.
 - [x] Add bounded local direction estimates and one-pass source affine retries; keep coordinate mapping and max residual configuration valid.
-- [ ] Verify actual two-photo rotation results and existing suites with immutable source hashes; inspect overlays and performance.
-- [ ] Independent review, fix findings, build/install verification, publish aggregate findings and push code/PR evidence.
+- [x] Verify actual two-photo rotation results and existing suites with immutable source hashes; inspect overlays and performance.
+- [x] Independent review, fix findings, build/install verification, publish aggregate findings and push code/PR evidence.
