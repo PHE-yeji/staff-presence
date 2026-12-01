@@ -616,6 +616,47 @@ def _scan_diagonal_view(working, view, to_working, config, pixel_scale):
     return _view_candidates(deskewed,config,pixel_scale),binary,angle,inverse[:2],deskewed
 
 
+def _content_bounds(gray):
+    # Only choose scan widths/direction-estimation tiles here. Never crop out
+    # vertical context: the sixth rule and grid rails still use the full source.
+    ink = gray < 255-_MIN_GRAY_LINE_CONTRAST
+    xs,ys = np.flatnonzero(ink.any(axis=0)),np.flatnonzero(ink.any(axis=1))
+    return (int(xs[0]),int(ys[0]),int(xs[-1])+1,int(ys[-1])+1) if xs.size else None
+
+
+def _local_direction_views(working, prepared, config):
+    # A bent or oblique notebook has different rule directions in different
+    # areas. The page-wide median need not align any complete staff group.
+    for base_angle,rotation,source_inverse,deskewed in prepared:
+        bounds = _content_bounds(deskewed)
+        if bounds is None:
+            continue
+        x0,y0,x1,y1 = bounds
+        tried = []
+        for row in range(3):
+            for column in range(2):
+                left,right = x0+(x1-x0)*column//2,x0+(x1-x0)*(column+1)//2
+                top,bottom = y0+(y1-y0)*row//3,y0+(y1-y0)*(row+1)//3
+                if right-left<96 or bottom-top<48:
+                    continue
+                # Two valid residual directions can differ by twice the
+                # configured limit (e.g. +4 and -4 with a five-degree limit).
+                # Bound the final residual below, not just this extra rotation.
+                correction = _skew(_binary(deskewed[top:bottom,left:right]),2*config.max_skew_degrees)
+                if (abs(correction)<.25 or abs(base_angle+correction)>config.max_skew_degrees
+                        or any(abs(correction-previous)<.5 for previous in tried)):
+                    continue
+                tried.append(correction)
+                residual = cv2.getRotationMatrix2D((deskewed.shape[1]/2,deskewed.shape[0]/2),correction,1)
+                combined = np.vstack([residual,[0,0,1]]) @ np.linalg.inv(np.vstack([source_inverse,[0,0,1]]))
+                # Compose the transforms; do not interpolate the prepared view
+                # a second time, which could erase faint adjacent rules/rails.
+                updated,inverse = _expanded_warp(working,combined[:2])
+                bounds = _content_bounds(updated)
+                if bounds is not None:
+                    yield updated,inverse[:2],base_angle+correction,rotation,correction,bounds[0],bounds[2]
+
+
 def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> DetectionResult:
     start = perf_counter()
     config = config or DetectorConfig()
@@ -638,6 +679,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     flat=int(gray.max())-int(gray.min())<=_MIN_GRAY_LINE_CONTRAST
     best=(0,[],0.0,0,0,list(reversed(gray.shape)),1,12) if flat else None
     retry_views=[]
+    local_views=[]
+    local_correction=None
     grid_context=[]
     magnifications=[] if flat else [1]+([2,3] if max(gray.shape)<900 else [])
     # Preserve the complete existing C12->C8 search before diagonal retries.
@@ -656,6 +699,9 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
                     to_working=np.eye(3)
                 else:
                     candidates,binary,angle,inverse,deskewed=_scan_view(view,config,magnification)
+                if magnification==1:
+                    source_inverse=(to_working @ np.vstack([inverse,[0,0,1]]))[:2]
+                    local_views.append((angle,rotation,source_inverse,deskewed))
                 source_gray=working if rotation in (45,135) else None
                 regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,grid_context=grid_context,
                                  source_gray=source_gray,pixel_scale=magnification)
@@ -682,6 +728,23 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
                     break
         if best[0]==2:
             break
+    if best[0]<2:
+        for deskewed,inverse,angle,rotation,correction,left,right in _local_direction_views(gray,local_views,config):
+            binary=_binary(deskewed)
+            for threshold_offset in [12,8]:
+                candidates=_view_candidates(deskewed[:,left:right],config,1,threshold_offset)
+                candidates=[dict(c,left=c['left']+left,right=c['right']+left) for c in candidates]
+                regions=_regions(candidates,binary,inverse,np.eye(3),width,height,width/gray.shape[1],height/gray.shape[0],
+                                 deskewed,threshold_offset,grid_context,gray,1)
+                _preserve_grid_context(regions,grid_context)
+                rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+                if rank>best[0]:
+                    best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),1,threshold_offset)
+                    local_correction=correction
+                if best[0]==2:
+                    break
+            if best[0]==2:
+                break
     _,regions,angle,rotation,candidate_count,working_size,magnification,threshold_offset=best
     status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
     diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
@@ -690,6 +753,8 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
                      'scope':'five-line structure; no note transcription'}
     if threshold_offset!=12:
         diagnostics['grayscale_threshold_offset']=threshold_offset
+    if local_correction is not None:
+        diagnostics['local_direction_correction_degrees']=round(local_correction,3)
     return DetectionResult(status,True if status=='present' else False if status=='absent' else None,
         [width,height],regions,round(angle,3),round((perf_counter()-start)*1000,2),diagnostics=diagnostics)
 
