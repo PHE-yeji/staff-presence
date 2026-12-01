@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from time import perf_counter
 from typing import Literal
@@ -146,7 +146,8 @@ def _grid_columns(binary: np.ndarray, left: int, right: int, top: float, bottom:
     return int(np.sum(np.diff(np.pad(profile.astype(np.int8), (1,1)))==1))
 
 
-def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: float, bottom: float, sp: float) -> int:
+def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: float, bottom: float, sp: float,
+                              require_stems: bool = False) -> int:
     band=binary[max(0,int(top-sp*2)):min(binary.shape[0],int(bottom+sp*2)),left:right]
     kernel=cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(max(3,int(sp*0.70)),max(3,int(sp*0.38))))
     bodies=cv2.morphologyEx(band,cv2.MORPH_OPEN,kernel)
@@ -156,14 +157,23 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
     columns=np.flatnonzero((vertical>0).mean(axis=0)>=0.8)
     supported = 0
     stems = None
+    used_stems = set()
     for i, (x,y,w,h,area) in enumerate(stats[1:count],1):
         if not (0.55*sp<=w<=2.1*sp and 0.30*sp<=h<=1.35*sp and w>=h*0.9 and area>=w*h*0.45):
             continue
         if np.any(abs(columns-centers[i][0])<sp):
             continue
+        if require_stems:
+            rows = np.arange(y,y+h)+max(0,int(top-sp*2))
+            off_rules = np.min(abs(rows[:,None]-(top+np.arange(5)*sp)),axis=1)>sp*.20
+            widths = np.sum(band[y:y+h,x:x+w]>0,axis=1)
+            # Intersections grow sideways only on a rule. A real body must
+            # remain wide between the rules, independently of an attached stem.
+            if np.sum(off_rules & (widths>=sp*.55))<max(2,int(sp*.15)):
+                continue
         # Three rows span only two pixel-center units. Such thin rule aliases
         # need independent evidence; real small heads can have attached stems.
-        if h-1 < 0.30*sp:
+        if require_stems or h-1 < 0.30*sp:
             if stems is None:
                 stem_mask = cv2.morphologyEx(band,cv2.MORPH_OPEN,
                     np.ones((max(4,int(sp*1.75))|1,1),np.uint8))
@@ -182,6 +192,12 @@ def _notehead_like_components(binary: np.ndarray, left: int, right: int, top: fl
             touching = cv2.dilate(body,np.ones((3,3),np.uint8)) > 0
             if not np.any(touching & np.isin(stem_labels[y0:y1,x0:x1],nearby)):
                 continue
+            if require_stems:
+                attached = set(np.unique(stem_labels[y0:y1,x0:x1][touching])) & set(nearby)
+                fresh = attached-used_stems
+                if not fresh:
+                    continue
+                used_stems.add(min(fresh))
         supported += 1
     return supported
 
@@ -384,8 +400,100 @@ def _bounded_grid_columns(binary, left, right, top, bottom, spacing):
                for _, y, _, h, _ in stats[1:])
 
 
+def _source_ink(source, xs, ys, inverse):
+    ix = np.rint(xs*inverse[0,0]+ys*inverse[0,1]+inverse[0,2]).astype(int)
+    iy = np.rint(xs*inverse[1,0]+ys*inverse[1,1]+inverse[1,2]).astype(int)
+    valid = (ix>=0)&(ix<source.shape[1])&(iy>=0)&(iy<source.shape[0])
+    values = np.full(ix.shape,np.nan)
+    values[valid] = 255-source[iy[valid],ix[valid]].astype(float)
+    return values
+
+
+def _source_adjacent_rule(source, candidate, inverse, pixel_scale):
+    # Check the unwarped pixels: a faint sixth rule can disappear in a linear
+    # warp. A narrow fixed strip follows the expected rule, never a neighboring
+    # selected line; short ledger lines cannot supply 70% common coverage.
+    left,right,sp = candidate['left'],candidate['right'],candidate['spacing']
+    xs = np.arange(left,right,max(1,pixel_scale),dtype=float)
+    radius = min(max(1.2*pixel_scale,sp*.17),sp*.49)
+    offsets = np.linspace(-radius,radius,max(3,int(radius*4)+1))
+    def ink(y, shifts):
+        return _source_ink(source,xs[None,:],y+shifts[:,None],inverse)
+    for y in [candidate['ys'][0]-sp,candidate['ys'][-1]+sp]:
+        center = ink(y,offsets)
+        sides = ink(y,np.array([-sp/2,sp/2]))
+        valid = np.isfinite(center)&np.any(np.isfinite(sides),axis=0)
+        background = np.sum(np.where(np.isfinite(sides),sides,0),axis=0)/np.maximum(1,np.isfinite(sides).sum(axis=0))
+        # Each offset must support the same straight line. Combining maxima
+        # across offsets would stitch staggered short pen marks into a rule.
+        if np.any(np.mean(valid & (center-background>_MIN_GRAY_LINE_CONTRAST),axis=1)>.7):
+            return True
+    return False
+
+
+def _source_grid_columns(source, left, right, top, bottom, sp, inverse, pixel_scale):
+    # Fixed columns sampled from the source retain thin diagonal rails whose
+    # post-warp morphology breaks. Compare each column with its two side gaps.
+    xs = np.arange(left,right,dtype=float)[None,:]
+    ys = np.arange(top,bottom+1,max(1,pixel_scale))[:,None]
+    profile = np.zeros(xs.shape[1],dtype=bool)
+    bounded = profile.copy()
+    # Rails need not land on integer columns after rotation. Each quarter-pixel
+    # offset must independently cover a complete line; do not merge row hits.
+    for offset in [0,.25,.5,.75]:
+        at = xs+offset
+        center = _source_ink(source,at,ys,inverse)
+        sides = np.stack([_source_ink(source,at-sp/2,ys,inverse),
+                          _source_ink(source,at+sp/2,ys,inverse)])
+        valid_sides = np.isfinite(sides).sum(axis=0)
+        background = np.sum(np.where(np.isfinite(sides),sides,0),axis=0)/np.maximum(1,valid_sides)
+        coherent = np.mean(np.isfinite(center)&(valid_sides>0)&(center-background>_MIN_GRAY_LINE_CONTRAST),axis=0)>.7
+        outside_ys = np.array([top-sp/2,bottom+sp/2])[:,None]
+        outside = _source_ink(source,at,outside_ys,inverse)
+        outside_sides = np.stack([_source_ink(source,at-sp/2,outside_ys,inverse),
+                                  _source_ink(source,at+sp/2,outside_ys,inverse)])
+        outside_valid = np.isfinite(outside_sides).sum(axis=0)
+        outside_background = np.sum(np.where(np.isfinite(outside_sides),outside_sides,0),axis=0)/np.maximum(1,outside_valid)
+        profile |= coherent
+        bounded |= coherent & np.all(np.isfinite(outside)&(outside_valid>0)&
+                                    (outside-outside_background<=_MIN_GRAY_LINE_CONTRAST),axis=0)
+    def count(values):
+        # Neighboring alias columns can describe the same physical rail.
+        positions = np.flatnonzero(values)
+        return int(1+np.sum(np.diff(positions)>max(2,sp*.35))) if len(positions) else 0
+    return count(profile),count(bounded)
+
+
+def _source_staff_extent(source, width, ys, sp, inverse, pixel_scale, left, right):
+    # A local proposal can cut off rails from the same connected five-line
+    # structure. Extend context only through supported rules, never across a
+    # wide blank gap into a separate aligned staff.
+    step = max(1,pixel_scale)
+    xs = np.arange(0,width,step,dtype=float)[None,:]
+    rows = np.asarray(ys)[:,None]
+    evidence = np.zeros((5,xs.shape[1]),dtype=bool)
+    for offset in [-.5*pixel_scale,0,.5*pixel_scale]:
+        at = rows+offset
+        center = _source_ink(source,xs,at,inverse)
+        sides = np.stack([_source_ink(source,xs,at-sp/2,inverse),
+                          _source_ink(source,xs,at+sp/2,inverse)])
+        valid = np.isfinite(sides).sum(axis=0)
+        background = np.sum(np.where(np.isfinite(sides),sides,0),axis=0)/np.maximum(1,valid)
+        evidence |= np.isfinite(center)&(valid>0)&(center-background>_MIN_GRAY_LINE_CONTRAST)
+    connected = cv2.morphologyEx((evidence.sum(axis=0)>=3).astype(np.uint8)[None,:],
+                                cv2.MORPH_CLOSE,np.ones((1,3),np.uint8))[0]
+    edges = np.diff(np.pad(connected.astype(np.int8),(1,1)))
+    runs = list(zip(np.flatnonzero(edges==1)*step,np.flatnonzero(edges==-1)*step))
+    if not runs:
+        return left,right
+    start,end = max(runs,key=lambda r:max(0,min(right,r[1])-max(left,r[0])))
+    if min(right,end)-max(left,start)<(right-left)*.5:
+        return left,right
+    return min(left,int(start)),max(right,min(width,int(end)))
+
+
 def _regions(candidates, binary, inverse, to_working, width, height, xscale, yscale, gray=None,
-             threshold_offset=12, grid_context=None):
+             threshold_offset=12, grid_context=None, source_gray=None, pixel_scale=1):
     def original_point(x,y):
         point = inverse @ np.array([x,y,1.0])
         mapped = to_working @ np.array([point[0],point[1],1.0])
@@ -394,12 +502,28 @@ def _regions(candidates, binary, inverse, to_working, width, height, xscale, ysc
 
     regions = []
     for c in _merge(candidates):
+        if source_gray is not None and _source_adjacent_rule(source_gray,c,inverse,pixel_scale):
+            continue
         left,right,ys = c['left'],c['right'],c['ys']
         polygon = [original_point(x,y) for x,y in [(left,ys[0]),(right,ys[0]),(right,ys[-1]),(left,ys[-1])]]
-        crossings = max(c['grid_columns'],_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing']))
-        heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'])
+        # After diagonal sampling the common horizontal run may start a few
+        # pixels inside a border. Retain a bounded endpoint margin for rails.
+        margin = int(np.ceil(c['spacing']*.75)) if source_gray is not None else 0
+        rail_left,rail_right = max(0,left-margin),min(binary.shape[1],right+margin)
+        crossings = max(c['grid_columns'],_grid_columns(binary,rail_left,rail_right,ys[0],ys[-1],c['spacing']))
+        heads=_notehead_like_components(binary,left,right,ys[0],ys[-1],c['spacing'],require_stems=source_gray is not None)
+        source_rails = None
+        context_left,context_right = left,right
         if crossings<2 and heads<3 and gray is not None:
-            crossings=max(crossings,_gray_grid_columns(gray,left,right,ys[0],ys[-1],c['spacing'],threshold_offset))
+            crossings=max(crossings,_gray_grid_columns(gray,rail_left,rail_right,ys[0],ys[-1],c['spacing'],threshold_offset))
+        if crossings<2 and heads<3 and source_gray is not None:
+            source_rails = _source_grid_columns(source_gray,rail_left,rail_right,ys[0],ys[-1],c['spacing'],inverse,pixel_scale)
+            if source_rails[0]<2:
+                context_left,context_right = _source_staff_extent(source_gray,binary.shape[1],ys,c['spacing'],inverse,pixel_scale,left,right)
+                if context_left<left or context_right>right:
+                    source_rails = _source_grid_columns(source_gray,max(0,context_left-margin),min(binary.shape[1],context_right+margin),
+                                                        ys[0],ys[-1],c['spacing'],inverse,pixel_scale)
+            crossings = max(crossings,source_rails[0])
         status = 'uncertain' if crossings>=2 and heads<3 else 'present'
         region = StaffRegion(
             bbox=[min(p[0] for p in polygon),min(p[1] for p in polygon),max(p[0] for p in polygon),max(p[1] for p in polygon)],
@@ -410,11 +534,22 @@ def _regions(candidates, binary, inverse, to_working, width, height, xscale, ysc
             notehead_like_components=int(heads))
         regions.append(region)
         if status == 'uncertain' and grid_context is not None:
-            bounded = _bounded_grid_columns(binary,left,right,ys[0],ys[-1],c['spacing'])
+            bounded = _bounded_grid_columns(binary,rail_left,rail_right,ys[0],ys[-1],c['spacing'])
             if bounded < 2 and threshold_offset != 12 and gray is not None:
-                bounded = _bounded_grid_columns(_binary(gray,threshold_offset),left,right,ys[0],ys[-1],c['spacing'])
+                bounded = _bounded_grid_columns(_binary(gray,threshold_offset),rail_left,rail_right,ys[0],ys[-1],c['spacing'])
+            if bounded < 2 and source_gray is not None:
+                if source_rails is None:
+                    source_rails = _source_grid_columns(source_gray,rail_left,rail_right,ys[0],ys[-1],c['spacing'],inverse,pixel_scale)
+                bounded = max(bounded,source_rails[1])
             if bounded >= 2:
-                grid_context.append(region)
+                context = region
+                if context_left<left or context_right>right:
+                    points = [original_point(x,y) for x,y in [(context_left,ys[0]),(context_right,ys[0]),
+                                                               (context_right,ys[-1]),(context_left,ys[-1])]]
+                    context = replace(region,polygon=points,
+                        bbox=[min(p[0] for p in points),min(p[1] for p in points),max(p[0] for p in points),max(p[1] for p in points)],
+                        lines=[[original_point(context_left,y),original_point(context_right,y)] for y in ys])
+                grid_context.append(context)
     return regions
 
 
@@ -447,6 +582,40 @@ def _preserve_grid_context(regions: list[StaffRegion], grids: list[StaffRegion])
             region.reason = 'five_lines_with_grid_context'
 
 
+def _orientation_view(gray: np.ndarray, rotation: int) -> tuple[np.ndarray, np.ndarray]:
+    if rotation == 0:
+        return gray, np.eye(3)
+    if rotation == 90:
+        return (cv2.rotate(gray,cv2.ROTATE_90_CLOCKWISE),
+                np.array([[0,1,0],[-1,0,gray.shape[0]-1],[0,0,1]],dtype=float))
+    height,width = gray.shape
+    transform = cv2.getRotationMatrix2D(((width-1)/2,(height-1)/2),-rotation,1)
+    return _expanded_warp(gray, transform)
+
+
+def _expanded_warp(gray: np.ndarray, transform: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    height,width = gray.shape
+    transform = transform.copy()
+    corners = np.array([[0,0,1],[width-1,0,1],[width-1,height-1,1],[0,height-1,1]],dtype=float)
+    mapped = corners @ transform.T
+    lower,upper = mapped.min(axis=0),mapped.max(axis=0)
+    transform[:,2] -= lower
+    size = tuple((np.ceil(upper-lower).astype(int)+1).tolist())
+    view = cv2.warpAffine(gray,transform,size,flags=cv2.INTER_LINEAR,borderValue=255)
+    return view,np.vstack([cv2.invertAffineTransform(transform),[0,0,1]])
+
+
+def _scan_diagonal_view(working, view, to_working, config, pixel_scale):
+    # Estimate on the coarse view, then sample the source only once. A second
+    # interpolation can fragment borders and erase faint adjacent rules.
+    angle = _skew(_binary(view),config.max_skew_degrees)
+    residual = cv2.getRotationMatrix2D((view.shape[1]/2,view.shape[0]/2),angle,1)
+    combined = np.vstack([residual,[0,0,1]]) @ np.linalg.inv(to_working)
+    deskewed,inverse = _expanded_warp(working,combined[:2])
+    binary = _binary(deskewed)
+    return _view_candidates(deskewed,config,pixel_scale),binary,angle,inverse[:2],deskewed
+
+
 def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> DetectionResult:
     start = perf_counter()
     config = config or DetectorConfig()
@@ -471,41 +640,48 @@ def detect_image(image: Image.Image, config: DetectorConfig | None = None) -> De
     retry_views=[]
     grid_context=[]
     magnifications=[] if flat else [1]+([2,3] if max(gray.shape)<900 else [])
-    for magnification in magnifications:
-        # Preserve gaps in the input: smooth interpolation can turn separated
-        # letter strokes into artificial continuous horizontal runs.
-        working=gray if magnification==1 else cv2.resize(gray,None,fx=magnification,fy=magnification,interpolation=cv2.INTER_NEAREST)
-        xscale,yscale=width/working.shape[1],height/working.shape[0]
-        for rotation in [0,90]:
-            if rotation:
-                view=cv2.rotate(working,cv2.ROTATE_90_CLOCKWISE)
-                to_working=np.array([[0,1,0],[-1,0,working.shape[0]-1],[0,0,1]],dtype=float)
-            else:
-                view=working
-                to_working=np.eye(3)
-            candidates,binary,angle,inverse,deskewed=_scan_view(view,config,magnification)
-            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,grid_context=grid_context)
-            _preserve_grid_context(regions,grid_context)
-            rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
-            if best is None or rank>best[0]:
-                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,12)
-            if rank==2:
+    # Preserve the complete existing C12->C8 search before diagonal retries.
+    # The default residual skew range overlaps these 45-degree direction gaps.
+    for rotations in ([(0,90),(45,135)] if not flat else []):
+        retry_views=[]
+        for magnification in magnifications:
+            # Preserve gaps in the input: smooth interpolation can turn separated
+            # letter strokes into artificial continuous horizontal runs.
+            working=gray if magnification==1 else cv2.resize(gray,None,fx=magnification,fy=magnification,interpolation=cv2.INTER_NEAREST)
+            xscale,yscale=width/working.shape[1],height/working.shape[0]
+            for rotation in rotations:
+                view,to_working=_orientation_view(working,rotation)
+                if rotation in (45,135):
+                    candidates,binary,angle,inverse,deskewed=_scan_diagonal_view(working,view,to_working,config,magnification)
+                    to_working=np.eye(3)
+                else:
+                    candidates,binary,angle,inverse,deskewed=_scan_view(view,config,magnification)
+                source_gray=working if rotation in (45,135) else None
+                regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,grid_context=grid_context,
+                                 source_gray=source_gray,pixel_scale=magnification)
+                _preserve_grid_context(regions,grid_context)
+                rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+                if best is None or rank>best[0]:
+                    best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,12)
+                if rank==2:
+                    break
+                retry_views.append((binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation,source_gray))
+            if best[0]==2:
                 break
-            retry_views.append((binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation))
+        # Run the entire original pass first, so a weaker threshold cannot replace
+        # a result found at a later scale or orientation. Reuse prepared pixels.
+        if best[0]<2:
+            for binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation,source_gray in retry_views:
+                candidates=_view_candidates(deskewed,config,magnification,8)
+                regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,8,grid_context,source_gray,magnification)
+                _preserve_grid_context(regions,grid_context)
+                rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
+                if rank>best[0]:
+                    best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,8)
+                if rank==2:
+                    break
         if best[0]==2:
             break
-    # Run the entire original pass first, so a weaker threshold cannot replace
-    # a result found at a later scale or orientation. Reuse prepared pixels.
-    if best[0]<2:
-        for binary,angle,inverse,deskewed,to_working,xscale,yscale,magnification,rotation in retry_views:
-            candidates=_view_candidates(deskewed,config,magnification,8)
-            regions=_regions(candidates,binary,inverse,to_working,width,height,xscale,yscale,deskewed,8,grid_context)
-            _preserve_grid_context(regions,grid_context)
-            rank=2 if any(r.status=='present' for r in regions) else 1 if regions else 0
-            if rank>best[0]:
-                best=(rank,regions,angle,rotation,len(candidates),list(reversed(binary.shape)),magnification,8)
-            if rank==2:
-                break
     _,regions,angle,rotation,candidate_count,working_size,magnification,threshold_offset=best
     status = 'present' if any(r.status=='present' for r in regions) else 'uncertain' if regions else 'absent'
     diagnostics={'method':'geometry-v2','calibrated_probability':False,'working_size':working_size,
