@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-01",
+  "baseline_commit": "d0693684e8b0716068abe6b9522edb8a8c9e8e75",
+  "experiment": true,
+  "promoted": false,
+  "detector_sha256": "60359824ae5df744ea92d9a336d04ef1036e27af52d4d04586d22b924349cd91",
+  "detector_lf_sha256": "6655562962079e26fb54aa52378d3dde2c5775295619a0b36e26b78b04e8f6e1",
+  "detector_git_blob": "39060bbb991ac392981f1b69dbfe6ce4f7f0f3a5",
+  "blind_evaluation": false,
+  "real_student_photos": false,
+  "general_accuracy_established": false,
+  "unit_tests": 215,
+  "reports": {
+    "paired298": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1002.28,
+          "failure_count": 21
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 903.97,
+          "failure_count": 21
+        }
+      },
+      "semantic_output_comparison": {
+        "equal": 298,
+        "different_count": 0
+      },
+      "status_changes_count": 0,
+      "baseline_pass_regressions_count": 0,
+      "positive_views": {
+        "blur1": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 934.25
+        },
+        "clockwise90": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1928.93
+        },
+        "inverted": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 923.35
+        },
+        "longside320": {
+          "cases": 37,
+          "passed": 16,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1862.62
+        },
+        "longside640": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 147.15
+        },
+        "original": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 946.75
+        },
+        "skew15": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 925.15
+        }
+      }
+    },
+    "public65": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 3662.96,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 1528.67,
+          "failure_count": 0
+        }
+      },
+      "source_images": 13,
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 0
+      }
+    },
+    "user36": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 36,
+          "passed": 36,
+          "false_positives": 0,
+          "median_elapsed_ms": 1792.56,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 36,
+          "passed": 18,
+          "false_positives": 0,
+          "median_elapsed_ms": 1404.55,
+          "failure_count": 18
+        }
+      },
+      "angle_step": 30
+    },
+    "skew96": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "passed": 96,
+          "failure_count": 0
+        },
+        "baseline": {
+          "passed": 96,
+          "failure_count": 0
+        }
+      },
+      "cases": 96
+    },
+    "dense360": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 360,
+          "passed": 360,
+          "false_positives": 0,
+          "median_elapsed_ms": 74.38,
+          "failure_count": 0
+        }
+      },
+      "angle_step": 1
+    },
+    "synthetic120": {
+      "cases": 120,
+      "passed": 120,
+      "seed": 73191,
+      "synthetic_only": true
+    },
+    "public70": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 67,
+          "false_positives": 0,
+          "median_elapsed_ms": 3429.45,
+          "failure_count": 3
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 1339.85,
+          "failure_count": 0
+        }
+      },
+      "source_images": 14,
+      "current_failures": [
+        {
+          "name": "pic2.png",
+          "transform": "original",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 6830.51,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": false
+        },
+        {
+          "name": "pic2.png",
+          "transform": "inverted",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 6425.45,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": false
+        },
+        {
+          "name": "pic2.png",
+          "transform": "longside640",
+          "label": "absent",
+          "status": "uncertain",
+          "passed": false,
+          "elapsed_ms": 8126.01,
+          "image_size": [
+            400,
+            300
+          ],
+          "semantic_output_equals_baseline": false
+        }
+      ],
+      "semantic_output_comparison": {
+        "equal": 67,
+        "different_count": 3
+      }
+    },
+    "jianpu80": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 753.51,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 138.87,
+          "failure_count": 0
+        }
+      },
+      "source_images": 16,
+      "semantic_output_comparison": {
+        "equal": 80,
+        "different_count": 0
+      }
+    },
+    "guitar35": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 401.77,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 426.17,
+          "failure_count": 0
+        }
+      },
+      "source_images": 7,
+      "semantic_output_comparison": {
+        "equal": 35,
+        "different_count": 0
+      }
+    },
+    "homework312": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 312,
+          "passed": 312,
+          "false_positives": 0,
+          "median_elapsed_ms": 2433.4,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 312,
+          "passed": 228,
+          "false_positives": 0,
+          "median_elapsed_ms": 1327.01,
+          "failure_count": 84
+        }
+      },
+      "angle_step": 15,
+      "current_failures": []
+    },
+    "bordered24": {
+      "detector_stable_during_run": true,
+      "summaries": {
+        "current": {
+          "cases": 24,
+          "passed": 24,
+          "false_positives": 0,
+          "median_elapsed_ms": 733.45,
+          "failure_count": 0
+        },
+        "baseline": {
+          "cases": 24,
+          "passed": 8,
+          "false_positives": 0,
+          "median_elapsed_ms": 593.6,
+          "failure_count": 16
+        }
+      },
+      "angle_step": 30,
+      "current_failures": []
+    }
+  },
+  "installed_wheel_checks": 34
+}

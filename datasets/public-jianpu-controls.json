@@ -1,0 +1,169 @@
+{
+  "sources": [
+    {
+      "name": "jianpu-generated-01.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070128_103210_000001.png",
+      "sha256": "65b9ee235fcb52294017801b77f9aa0e116fd313f9b23ec8382e26505db102c9",
+      "bytes": 7672,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070128_103210_000001.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-02.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070215_495885_000013.png",
+      "sha256": "dd8ffb44753cd720d03e65c1e9abc625efbd42a1a6c1ce000834c8e6f9bd45fb",
+      "bytes": 4556,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070215_495885_000013.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-03.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070345_389135_000001.png",
+      "sha256": "13d7e8e24b6c18068ac1f1a736d4ff3abaed8d12e8e3f8ac6964eaa5b8626d0b",
+      "bytes": 5172,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070345_389135_000001.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-04.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070446_570785_000002.png",
+      "sha256": "ba2b98c2287c72bf3fa86c71ce31eb5b5de23b69b56d0f7d7edc32016432cb9d",
+      "bytes": 10430,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070446_570785_000002.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-05.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070559_469815_000006.png",
+      "sha256": "cec785404edb6d1bb0e2d964ccdc479b508371347a0254f3953caa4e206a4861",
+      "bytes": 10404,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070559_469815_000006.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-06.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070713_863853_000007.png",
+      "sha256": "b9f0d567576b24f09ea049ec8e767cdd7eda5351f23168175d1f0b332b7fa463",
+      "bytes": 12464,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070713_863853_000007.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-07.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070840_082349_000004.png",
+      "sha256": "081200b8da2836921026dc73574fd4a4fc9ecdaea9901f2c20c65af658e95377",
+      "bytes": 5246,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070840_082349_000004.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-generated-08.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_generated_v2407_small/png/240316_070957_778553_000012.png",
+      "sha256": "3b3e380f3794d923ce4e570fa55d00f98f2a1a233b01ae3ede2addeec3de4f2c",
+      "bytes": 7848,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_generated_v2407_small/png/240316_070957_778553_000012.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-01.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01000_1_000001.png",
+      "sha256": "ad8141137488772c3cd02828c96ff81d20f04a41a7841b3875efdad848c463a0",
+      "bytes": 8067,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01000_1_000001.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-02.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01014_1_000001.png",
+      "sha256": "9b79cae95c1a997dbf5194c61a1990e15ae9edba82e0672f9a486f01a9be5a51",
+      "bytes": 7180,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01014_1_000001.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-03.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01026_1_000004.png",
+      "sha256": "8a362eb34b9753a00bb687a12b0bcb869d36bce1b87c399bde6514893a5b0f73",
+      "bytes": 6686,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01026_1_000004.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-04.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01039_2_000002.png",
+      "sha256": "e363fdd49aea365e78367b719887a64afe5977a13f958ae9981c7a8f2f2dfbdc",
+      "bytes": 15460,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01039_2_000002.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-05.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01050_1_000001.png",
+      "sha256": "ed5f48bfcd95c7ab4fd54c6fc2dc04c29f54808e639335ed6128d1a982a1650b",
+      "bytes": 8401,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01050_1_000001.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-06.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01072_1_000003.png",
+      "sha256": "878eff3e61f6eb05d42972ee0f4b641bd48c095c5cc362c175813e2f35dcd434",
+      "bytes": 3702,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01072_1_000003.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-07.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01089_1_000011.png",
+      "sha256": "4563696ee0c3951071733fd20035120899045be1d93e4302ba99ff5c4e3e68f9",
+      "bytes": 3888,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01089_1_000011.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    },
+    {
+      "name": "jianpu-jiugong-08.png",
+      "url": "https://raw.githubusercontent.com/m-july/jianpu-omr-datasets/f1c48f9574efc517bf62eb041458b14381a88c3d/jianpu_omr_synthetic_jiugong_v2407_small/png/01099_1_000006.png",
+      "sha256": "f24110b738477446188f48ca78c76c125bbfdbaeae3d8151a288126098f0da1b",
+      "bytes": 2903,
+      "source_commit": "f1c48f9574efc517bf62eb041458b14381a88c3d",
+      "source_path": "jianpu_omr_synthetic_jiugong_v2407_small/png/01099_1_000006.png",
+      "provenance": "externally rendered numbered notation, not camera scans",
+      "label": "absent"
+    }
+  ],
+  "snapshot_date": "2026-11-29",
+  "selection": "Eight evenly spaced sorted png entries from each of two source families at the pinned commit; no png_raw duplicates.",
+  "label_review": "All 16 line images visually reviewed before any detector evaluation: numbered notation with lyrics, underlines or slurs, no five-line staff.",
+  "scope": "Externally rendered examples; not photographs or original historical scans. Transform views are not independent sources.",
+  "render_dpi": 108
+}

@@ -1,0 +1,79 @@
+{
+  "sources": [
+    {
+      "name": "exercise1_clean.png",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise1/exercise1_clean.png",
+      "sha256": "a310ec82062369bc4d7eb687e83492df5e22b5ac3d9e38fc437c36d22e7e4d16",
+      "bytes": 74036,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise1/exercise1_clean.png",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise1_scan.jpg",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise1/exercise1_scan.jpg",
+      "sha256": "8a9913a4e9ef41ecacbe31aa7a865e7b467639f4a81ceb774f7be4de8a03b860",
+      "bytes": 262723,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise1/exercise1_scan.jpg",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise2_clean.png",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise2/exercise2_clean.png",
+      "sha256": "eb3097aa72c49467417898a601fd073ef970b03f94cdf004fffa69e1abceb2fe",
+      "bytes": 130629,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise2/exercise2_clean.png",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise2_scan.jpg",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise2/exercise2_scan.jpg",
+      "sha256": "e6eea6002d8fd84f3af29739a2bc9c9b481707ae189e3ac3c33791b68d7bcec8",
+      "bytes": 457161,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise2/exercise2_scan.jpg",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise3_1bit_inverted.png",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise3/exercise3_1bit_inverted.png",
+      "sha256": "8220fc7e6fec5bff13571d643e79592cf9c9491cd9d83b9fbe3ec4187600cb22",
+      "bytes": 68004,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise3/exercise3_1bit_inverted.png",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise3_clean.png",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise3/exercise3_clean.png",
+      "sha256": "2e9f68148b14f3c6ac1fc50a2832205b64b8a9a3aac761c4ddde238a194b880c",
+      "bytes": 157757,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise3/exercise3_clean.png",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    },
+    {
+      "name": "exercise3_scan.jpg",
+      "url": "https://raw.githubusercontent.com/caoterry/scan-to-gp/2675e087e838e0b667e0ecb025395efc76b8e639/tests/fixtures/exercise3/exercise3_scan.jpg",
+      "sha256": "cbc698029bc195f2b0a7eb1f2e0c175ee6fc10015dcbeb90bd8fe794b3b19340",
+      "bytes": 564038,
+      "source_commit": "2675e087e838e0b667e0ecb025395efc76b8e639",
+      "source_path": "tests/fixtures/exercise3/exercise3_scan.jpg",
+      "label": "present",
+      "provenance": "CC0 original LilyPond exercises with clean, artificially degraded, or 1-bit inverted renders; not camera photos"
+    }
+  ],
+  "snapshot_date": "2026-11-29",
+  "render_dpi": 108,
+  "selection": "All seven PNG/JPEG fixtures from three exercise families at the pinned commit; no selection by detection output.",
+  "label_review": "All seven whole pages viewed before inference. Each contains visible five-line standard notation and six-line tablature. All labels are present.",
+  "scope": "Three exercise sources with related render variants; neither seven independent compositions nor35 independent images. Full pages are mixed-notation positives, not tab-only negative controls."
+}

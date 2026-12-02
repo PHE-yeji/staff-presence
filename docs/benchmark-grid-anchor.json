@@ -1,0 +1,239 @@
+{
+  "date": "2026-11-29",
+  "experiment": true,
+  "promoted": false,
+  "baseline_commit": "901568eb05ceec91746945692d8b58e472a53113",
+  "detector_sha256": "fe8f6b52b0832fb8f1f4ed906481bb98e950ec60b3735891d42d9b3a34962636",
+  "blind_evaluation": false,
+  "general_accuracy_established": false,
+  "unit_tests": 134,
+  "reports": {
+    "paired298": {
+      "summaries": {
+        "current": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 537.13
+        },
+        "baseline": {
+          "cases": 298,
+          "passed": 277,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 537.85
+        }
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0,
+      "semantic_output_comparison": {
+        "equal": 193,
+        "different_count": 105
+      },
+      "detector_stable_during_run": true,
+      "positive_views": {
+        "blur1": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 529.81
+        },
+        "clockwise90": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 1147.07
+        },
+        "inverted": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 526.94
+        },
+        "longside320": {
+          "cases": 37,
+          "passed": 16,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 537.36
+        },
+        "longside640": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 90.42
+        },
+        "original": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 514.07
+        },
+        "skew15": {
+          "cases": 37,
+          "passed": 37,
+          "false_positives": 0,
+          "uncertain": 0,
+          "median_elapsed_ms": 537.94
+        }
+      }
+    },
+    "public65": {
+      "summaries": {
+        "current": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 911.58
+        },
+        "baseline": {
+          "cases": 65,
+          "passed": 65,
+          "false_positives": 0,
+          "median_elapsed_ms": 953.83
+        }
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0,
+      "semantic_output_comparison": {
+        "equal": 65,
+        "different_count": 0
+      },
+      "detector_stable_during_run": true
+    },
+    "public70": {
+      "summaries": {
+        "current": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 982.89
+        },
+        "baseline": {
+          "cases": 70,
+          "passed": 70,
+          "false_positives": 0,
+          "median_elapsed_ms": 958.23
+        }
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0,
+      "semantic_output_comparison": {
+        "equal": 67,
+        "different_count": 3
+      },
+      "detector_stable_during_run": true
+    },
+    "jianpu80": {
+      "summaries": {
+        "current": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 170.68
+        },
+        "baseline": {
+          "cases": 80,
+          "passed": 80,
+          "false_positives": 0,
+          "median_elapsed_ms": 155.15
+        }
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0,
+      "semantic_output_comparison": {
+        "equal": 80,
+        "different_count": 0
+      },
+      "detector_stable_during_run": true
+    },
+    "guitar35": {
+      "summaries": {
+        "current": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 709.29
+        },
+        "baseline": {
+          "cases": 35,
+          "passed": 35,
+          "false_positives": 0,
+          "median_elapsed_ms": 694.89
+        }
+      },
+      "status_changes": 0,
+      "baseline_pass_regressions": 0,
+      "semantic_output_comparison": {
+        "equal": 17,
+        "different_count": 18
+      },
+      "detector_stable_during_run": true
+    }
+  },
+  "synthetic": {
+    "cases": 120,
+    "passed": 120,
+    "failure_categories": {},
+    "seed": 73191,
+    "synthetic_only": true
+  },
+  "thin_grid_matrix": {
+    "detector_sha256": "fe8f6b52b0832fb8f1f4ed906481bb98e950ec60b3735891d42d9b3a34962636",
+    "cases": 72,
+    "current_passed": 72,
+    "baseline_passed": 36,
+    "regressions": [],
+    "failures": [],
+    "fixture_parameters": {
+      "widths": [
+        320,
+        484
+      ],
+      "spacing": [
+        4,
+        8,
+        16
+      ],
+      "ink": [
+        0,
+        245
+      ],
+      "outer_borders": [
+        false,
+        true
+      ],
+      "transforms": [
+        "original",
+        "inverted",
+        "rotate90"
+      ],
+      "x_left": 20,
+      "x_right": "width-20 inclusive",
+      "top": 40,
+      "height": 180,
+      "expected_with_borders": "uncertain",
+      "expected_without_borders": "present"
+    }
+  },
+  "independent_wheel_smoke": {
+    "installed_sha256": "fe8f6b52b0832fb8f1f4ed906481bb98e950ec60b3735891d42d9b3a34962636",
+    "independent_install": true,
+    "cases": 13,
+    "passed": 13
+  },
+  "known_limitations": [
+    "21 low-resolution positive views remain absent",
+    "Dense-dot/letter grid ambiguity remains",
+    "Skewed thin grids can still return present in baseline and current",
+    "Closing can extend support near image edges",
+    "Presence passing does not establish exact line or complete-page localization",
+    "No note, rhythm, clef or lyric transcription"
+  ]
+}
