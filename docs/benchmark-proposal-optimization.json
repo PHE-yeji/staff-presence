@@ -1,0 +1,27 @@
+{
+  "development_evaluation": true,
+  "blind_evaluation": false,
+  "baseline_sha256": "dadef27ff66ef2ee0f3c4505c988de781ca8ee612e90a3f592592efb0d8c2f73",
+  "current_detector_sha256": "22425d2edf6d2c41770445bdfd73e4303c62c79e017d28daff126d30a0e391ad",
+  "current_detector_unchanged_during_run": true,
+  "semantic_output_comparison": {
+    "equal": 298,
+    "different": []
+  },
+  "summaries": {
+    "current": {
+      "cases": 298,
+      "passed": 265,
+      "false_positives": 0,
+      "uncertain": 0,
+      "median_elapsed_ms": 293.6
+    },
+    "baseline": {
+      "cases": 298,
+      "passed": 265,
+      "false_positives": 0,
+      "uncertain": 0,
+      "median_elapsed_ms": 323.8
+    }
+  }
+}

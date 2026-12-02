@@ -1,0 +1,20 @@
+{
+  "development_evaluation": true,
+  "blind_evaluation": false,
+  "detector_sha256": "9108d207eb99f264feb6f12133a87cd259ffd6ee1462f43ffd0ffacb62c6945c",
+  "detector_unchanged_during_run": true,
+  "summaries": {
+    "current": {
+      "cases": 70,
+      "passed": 70,
+      "false_positives": 0,
+      "median_elapsed_ms": 387.69
+    },
+    "baseline": {
+      "cases": 70,
+      "passed": 69,
+      "false_positives": 0,
+      "median_elapsed_ms": 388.06
+    }
+  }
+}

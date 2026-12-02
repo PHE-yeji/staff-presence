@@ -1,0 +1,105 @@
+{
+  "snapshot_date": "2026-11-29",
+  "render_dpi": 108,
+  "labels": "Human visual review before testing. notes.png is a printed five-line score; other sources are non-score images.",
+  "sources": [
+    {
+      "name": "page.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/page.png",
+      "sha256": "341a6f0a61557662b02734a9b6e56ec33a915b2c41886b97509dedf2a43b47a3",
+      "bytes": 47679,
+      "label": "absent"
+    },
+    {
+      "name": "text.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/text.png",
+      "sha256": "bd84aa3a6e3c9887850d45d606c96b2e59433fbef50338570b63c319e668e6d1",
+      "bytes": 42704,
+      "label": "absent"
+    },
+    {
+      "name": "brick.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/brick.png",
+      "sha256": "7966caf324f6ba843118d98f7a07746d22f6a343430add0233eca5f6eaaa8fcf",
+      "bytes": 106634,
+      "label": "absent"
+    },
+    {
+      "name": "grass.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/grass.png",
+      "sha256": "b6b6022426b38936c43a4ac09635cd78af074e90f42ffa8227ac8b7452d39f89",
+      "bytes": 217893,
+      "label": "absent"
+    },
+    {
+      "name": "gravel.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/gravel.png",
+      "sha256": "c48615b451bf1e606fbd72c0aa9f8cc0f068ab7111ef7d93bb9b0f2586440c12",
+      "bytes": 194247,
+      "label": "absent"
+    },
+    {
+      "name": "camera.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/camera.png",
+      "sha256": "b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a",
+      "bytes": 139512,
+      "label": "absent"
+    },
+    {
+      "name": "coins.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/coins.png",
+      "sha256": "f8d773fc9cfa6f4d8e5942dc34d0a0788fcaed2a4fefbbed0aef5398d7ef4cba",
+      "bytes": 75825,
+      "label": "absent"
+    },
+    {
+      "name": "clock_motion.png",
+      "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.19.3/skimage/data/clock_motion.png",
+      "sha256": "f029226b28b642e80113d86622e9b215ee067a0966feaf5e60604a1e05733955",
+      "bytes": 58784,
+      "label": "absent"
+    },
+    {
+      "name": "notes.png",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/notes.png",
+      "sha256": "b40d7e1f92df046f4853b006a0dd745bd3e55e48e57faa28c686a519fd062633",
+      "bytes": 14650,
+      "label": "present"
+    },
+    {
+      "name": "text_defocus.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/text_defocus.jpg",
+      "sha256": "ffea13e23e2bdce60e50e43e5950d76d542a61a820c03c28fbb8f11b26edfdb6",
+      "bytes": 32176,
+      "label": "absent"
+    },
+    {
+      "name": "text_motion.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/text_motion.jpg",
+      "sha256": "85b43c44379fc4906c8feb0ba4ca701edce862c9aa6eb171d513929fbab19807",
+      "bytes": 26637,
+      "label": "absent"
+    },
+    {
+      "name": "blox.jpg",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/blox.jpg",
+      "sha256": "11115aa2cac174b7b01f907196e077ce19dd164145b82dd68129f92bdcae6884",
+      "bytes": 7705,
+      "label": "absent"
+    },
+    {
+      "name": "pic1.png",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/pic1.png",
+      "sha256": "0244e20a34fa2d30c60e60928d6d71f89d32e0e0266b4644980798cc2368765a",
+      "bytes": 13160,
+      "label": "absent"
+    },
+    {
+      "name": "pic2.png",
+      "url": "https://raw.githubusercontent.com/opencv/opencv/4.x/samples/data/pic2.png",
+      "sha256": "8c32d76f17c2eca78a1402fd1bb48144785e5397ff5a24de68c36b0f76b1f055",
+      "bytes": 259603,
+      "label": "absent"
+    }
+  ]
+}

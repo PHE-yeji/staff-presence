@@ -47,15 +47,32 @@ python -m pytest
 
 ## 方法与边界
 
-长横线提取 → 小角度倾斜校正 → 五线间距与共同覆盖范围校验 → 排除六线/横格扩展 → 表格交叉线检查 → 返回区域。
-同时扫描整图和局部纵向窗口，处理谱表只占图片部分宽度的情况。
+背景明暗归一化 → 长横线提取 → 倾斜校正 → 五线间距与共同覆盖范围校验 → 排除六线/横格扩展 → 表格交叉线检查 → 返回区域。
+支持约 ±25° 倾斜；首轮未检测到可靠谱表时重试 90° 方向，坐标仍映射回输入图片。
+同时扫描整图和局部纵向窗口；无候选时再扫描更窄的局部窗口。小于 900 像素长边的未命中图片会做 2×/3× 重采样重试，这不能恢复原图中已丢失的谱线信息。
 
-第一版面向印刷谱、扫描图、轻度倾斜照片和空白五线谱纸。严重透视、书页弯曲、遮挡、低分辨率、手写谱仍需专项验证。
+当前版本面向印刷谱、扫描图、倾斜照片和空白五线谱纸。严重透视、书页弯曲、遮挡、低分辨率、手写谱仍需专项验证。
 不能从少量样例外推整体准确率。真实乐谱样本只在用户本机使用，不提交原始文件到 Git。
 
-详见 [开发设计](docs/design.md)、[第一版实测](docs/evaluation-v0.1.md) 与 `outputs/` 中本机评估结果。
+详见 [开发设计](docs/design.md)、[第一版实测](docs/evaluation-v0.1.md)、[v0.2 鲁棒性测试](docs/evaluation-v0.2.md) 与 `outputs/` 中本机评估结果。
 
 该仓库的五线判定也不等于谱表完整定位。照片、裁剪图可能只定位到部分谱线，某些谱表会漏框；图片内找到可靠的一组五线结构即可判“有”。
+
+输入尺寸要求为长边至少 48、短边至少 12 像素，允许高度不足 48 像素的单行谱；尺寸合格不保证谱线仍保有足够清晰度。后续优化和新增公开样例见 [批量谱线匹配与短条输入测试](docs/evaluation-vectorization-and-strips.md)。
+
+JSON 的 `rotation_correction_degrees`、`polarity_inverted`、`sampling_magnification` 记录所采用的预处理。`spacing_pixels` 与所有区域坐标都使用原图尺度。
+
+## 扩展评估
+
+公开非乐谱控制样本的来源与 SHA-256 固定在 `datasets/public-controls.json`。使用 Poppler 渲染公共文档样本：
+
+```powershell
+python scripts/prepare_public_controls.py --out outputs/public-controls
+python scripts/evaluate_local.py outputs/public-controls/manifest.json --out outputs/public-evaluation
+python scripts/evaluate_robustness.py outputs/local-manifest-v1.json --public-controls outputs/public-controls --out outputs/robustness
+```
+
+`local-manifest-v1.json` 是本机私有清单，不随仓库分发。清单包含 `cases` 数组，每项为 `name`、`image`、`kind`、`acceptable_statuses`；`kind` 以 `user_score` 开头的条目会进入正样本变换评估。公开样本源文件哈希变化时，下载脚本会停止，需重新查看内容并确认标签。
 
 ## 开发记录
 

@@ -1,0 +1,29 @@
+{
+  "development_evaluation": true,
+  "blind_evaluation": false,
+  "baseline_sha256": "dadef27ff66ef2ee0f3c4505c988de781ca8ee612e90a3f592592efb0d8c2f73",
+  "current_detector_sha256": "9108d207eb99f264feb6f12133a87cd259ffd6ee1462f43ffd0ffacb62c6945c",
+  "current_detector_unchanged_during_run": true,
+  "semantic_output_comparison": {
+    "equal": 297,
+    "different": [
+      "user-image-d5ceaa62-longside320"
+    ]
+  },
+  "summaries": {
+    "current": {
+      "cases": 298,
+      "passed": 265,
+      "false_positives": 0,
+      "uncertain": 0,
+      "median_elapsed_ms": 337.8
+    },
+    "baseline": {
+      "cases": 298,
+      "passed": 265,
+      "false_positives": 0,
+      "uncertain": 0,
+      "median_elapsed_ms": 381.55
+    }
+  }
+}
